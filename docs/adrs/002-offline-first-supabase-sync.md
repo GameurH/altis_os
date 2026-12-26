@@ -6,6 +6,10 @@ updated: 2026-12-26
 code_refs:
   - packages/altis_core/lib/src/sync/sync_contracts.dart
   - packages/modules/altis_sync/lib/altis_sync.dart
+  - packages/modules/altis_sync/lib/src/altis_local_database.dart
+  - packages/modules/altis_sync/lib/src/drift_outbox_store.dart
+  - packages/modules/altis_sync/lib/src/supabase_sync_transport.dart
+  - packages/modules/altis_session/lib/altis_session.dart
   - supabase/migrations/20261226000003_sync_push_batch_rpc.sql
 related:
   - docs/architecture/Offline Sync Protocol.md

@@ -10,3 +10,6 @@ environment:
 dependencies:
   altis_core: ^0.1.0
   altis_sync: ^0.1.0
+
+dev_dependencies:
+  test: ^1.25.0

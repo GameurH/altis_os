@@ -1,7 +1,7 @@
 ---
 title: Seed deterministic multi-group demo club & end-to-end offline-to-Supabase smoke test
 area: OPS
-status: next
+status: now
 rank: 180
 needs:
   - DATA-2

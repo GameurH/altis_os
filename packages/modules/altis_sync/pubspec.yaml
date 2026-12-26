@@ -8,7 +8,10 @@ environment:
   sdk: ^3.9.0
 
 dependencies:
+  altis_auth: ^0.1.0
   altis_core: ^0.1.0
+  drift: ^2.26.0
+  sqlite3: ^2.7.0
 
 dev_dependencies:
   test: ^1.25.0
