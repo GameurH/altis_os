@@ -94,5 +94,13 @@ jobs:
       - name: Run pgTAP RLS multi-tenant isolation tests
         run: supabase test db
 
-      - name: Run Supabase DB advisors (security & performance)
-        run: supabase db advisors --local || echo "::warning::Review Supabase DB advisors output in DATA-1/DATA-2"
+      - name: Run Supabase DB advisors (strict zero-ERROR/WARN gate)
+        run: |
+          set -euo pipefail
+          ADVISORS_JSON="$(supabase db advisors --local)"
+          echo "$ADVISORS_JSON"
+          echo "$ADVISORS_JSON" | jq -e '
+            type == "array" and
+            ([.[] | select((.level // "" | ascii_upcase) | IN("ERROR", "WARN", "WARNING"))] | length == 0)
+          ' >/dev/null
+          echo "OK: supabase db advisors reported 0 ERROR/WARN findings."

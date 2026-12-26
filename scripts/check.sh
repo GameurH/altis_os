@@ -20,8 +20,17 @@ dart test packages/modules/altis_sync/test
 
 echo "==> [5/5] Supabase local DB gate (runs when local Supabase stack is active)"
 if command -v supabase >/dev/null 2>&1 && supabase status >/dev/null 2>&1; then
+  if ! command -v jq >/dev/null 2>&1; then
+    echo "ERROR: jq is required to enforce the strict supabase db advisors gate." >&2
+    exit 1
+  fi
   supabase test db
-  supabase db advisors --local
+  ADVISORS_JSON="$(supabase db advisors --local)"
+  echo "$ADVISORS_JSON"
+  echo "$ADVISORS_JSON" | jq -e '
+    type == "array" and
+    ([.[] | select((.level // "" | ascii_upcase) | IN("ERROR", "WARN", "WARNING"))] | length == 0)
+  ' >/dev/null
 else
   echo "INFO: Local Supabase stack not active in this environment; skipping live DB checks (run 'supabase start && supabase db reset --local && supabase test db' locally or in CI)."
 fi

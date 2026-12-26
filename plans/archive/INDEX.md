@@ -5,4 +5,6 @@ Append one row per completed or killed milestone/task after moving its markdown 
 | ID | Type | Outcome | Date | Key Commit / PR | Notes / Follow-up |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `CORE-1` | Task (`M01`) | `done` | `2026-12-26` | `PR #1` (`5ef44c9`) | Pure-Dart polymorphic engine, entities (`toRowJson` Postgres parity), `ScalingResolver`, 97.4% coverage, adversarial-review PASS. Unblocks `SYNC-1` (once `DATA-1` DB gate passes). |
-| `OPS-1` | Task (`M01`) | `done` | `2026-12-26` | `feat/ops-1-ci-workflow` | Melos 8 workspace, boundary/doc/coverage gates, pre-commit hook, and GitHub Actions CI (`docs_and_plans`, `flutter_and_dart`, `supabase_db`). Unblocks `UI-1` and live Postgres verification for `DATA-1`/`DATA-2`. |
+| `OPS-1` | Task (`M01`) | `done` | `2026-12-26` | `PR #2` (`e033698`) | Melos 8 workspace, boundary/doc/coverage gates, pre-commit hook, and GitHub Actions CI (`docs_and_plans`, `flutter_and_dart`, `supabase_db`). |
+| `DATA-1` | Task (`M01`) | `done` | `2026-12-26` | `feat/data-1-2-rls-hardening` | 15-table polymorphic schema, composite `(club_id, id)` FKs, full non-partial FK indexes, exercise scope trigger, and hardened `sync_push_batch` RPC (with `athlete_benchmark`). |
+| `DATA-2` | Task (`M01`) | `done` | `2026-12-26` | `feat/data-1-2-rls-hardening` | Explicit DML RLS policies (0 `multiple_permissive_policies`), active-membership/role & hierarchy `private` helpers, safe `storage_club_role`, 44 pgTAP assertions, strict 0-WARN/ERROR advisors CI gate. |

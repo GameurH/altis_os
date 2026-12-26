@@ -1,7 +1,7 @@
 ---
 title: Build altis_auth session/role context & operator-provisioned club invite Edge Functions
 area: AUTH
-status: next
+status: now
 rank: 150
 needs:
   - OPS-1
