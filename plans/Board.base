@@ -1,0 +1,21 @@
+filters:
+  and:
+    - file.inFolder("plans/tasks")
+    - status != "done"
+    - status != "killed"
+views:
+  - type: table
+    name: Active Board
+    groupBy:
+      property: status
+      direction: ASC
+    order:
+      - rank
+      - file.name
+      - title
+      - area
+      - milestone
+      - needs
+    sort:
+      - property: rank
+        direction: ASC

@@ -1,0 +1,14 @@
+name: altis_sync
+description: Offline-first Drift/SQLite local cache contract and idempotent outbox sync engine for ALTIS.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.9.0
+
+dependencies:
+  altis_core: ^0.1.0
+
+dev_dependencies:
+  test: ^1.25.0

@@ -1,0 +1,11 @@
+name: altis_analytics
+description: Adherence, readiness/soreness triage, and e1RM progression analytics contracts for ALTIS.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.9.0
+
+dependencies:
+  altis_core: ^0.1.0

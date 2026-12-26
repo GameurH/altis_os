@@ -1,0 +1,11 @@
+name: altis_programs
+description: Coach Studio multi-category program, mesocycle, and polymorphic block authoring module.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.9.0
+
+dependencies:
+  altis_core: ^0.1.0

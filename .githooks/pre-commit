@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# 1. Block committed .env files or Supabase secret/service_role keys
+if git diff --cached --name-only | grep -Eq '(^|/)\.env(\.|$)' && ! git diff --cached --name-only | grep -Eq '(^|/)\.env\.example$'; then
+  echo "BLOCKED: Do not commit .env files." >&2
+  exit 1
+fi
+if git diff --cached -- ':(exclude).githooks/pre-commit' ':(exclude)packages/modules/altis_auth/lib/altis_auth.dart' ':(exclude)packages/modules/altis_auth/test/altis_auth_test.dart' ':(exclude)supabase/functions/*' | grep -Eq '(sb_secret_|eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9)'; then
+  echo "BLOCKED: Potential Supabase secret/JWT detected in staged diff." >&2
+  exit 1
+fi
+
+# 2. Enforce package dependency boundaries
+bash scripts/check_boundaries.sh
+
+# 3. Enforce docs/, plans/ WIP caps, and HANDOFF.md < 8KB
+python3 scripts/check_docs.py
+
+# 4. Enforce Dart formatting across apps and packages
+dart format --output=none --set-exit-if-changed apps packages

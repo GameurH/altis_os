@@ -1,0 +1,30 @@
+# Dart / Flutter / Melos
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+*.ipr
+*.iws
+.idea/
+.melos_tool/
+coverage/
+
+# Generated code (uncomment if committing generated files is disallowed)
+# *.g.dart
+# *.freezed.dart
+
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+supabase/.temp/
+supabase/.branches/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/settings.json

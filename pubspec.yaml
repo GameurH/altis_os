@@ -1,0 +1,51 @@
+name: altis_workspace
+description: ALTIS multi-group athletic club workout platform (Flutter + Supabase monorepo).
+publish_to: none
+
+environment:
+  sdk: ^3.9.0
+
+workspace:
+  - apps/altis_athlete
+  - apps/altis_coach
+  - packages/altis_core
+  - packages/altis_ui
+  - packages/modules/altis_auth
+  - packages/modules/altis_club
+  - packages/modules/altis_programs
+  - packages/modules/altis_session
+  - packages/modules/altis_sync
+  - packages/modules/altis_media
+  - packages/modules/altis_analytics
+
+dev_dependencies:
+  melos: ^8.0.0
+
+melos:
+  repository: https://github.com/GameurH/altis_os
+
+  categories:
+    apps:
+      - apps/*
+    core:
+      - packages/altis_core
+      - packages/altis_ui
+    modules:
+      - packages/modules/*
+
+  scripts:
+    format:check:
+      description: Verify Dart formatting across all workspace packages.
+      run: dart format --output=none --set-exit-if-changed apps packages
+
+    boundaries:
+      description: Enforce pure-Dart altis_core and altis_ui dependency boundaries.
+      run: bash scripts/check_boundaries.sh
+
+    check_docs:
+      description: Validate docs/ template, code_refs, 300-line cap, plans/ WIP caps, and HANDOFF.md size.
+      run: python3 scripts/check_docs.py
+
+    check:
+      description: Single verification gate (format, boundaries, analyze, tests, and local Supabase checks when available).
+      run: bash scripts/check.sh

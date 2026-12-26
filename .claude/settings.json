@@ -1,0 +1,25 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -lc 'echo \"=== ALTIS HANDOFF ===\"; head -c 8192 plans/HANDOFF.md 2>/dev/null || echo \"MISSING plans/HANDOFF.md\"; echo; git status -sb'"
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(supabase db reset --linked*)",
+      "Bash(supabase projects delete*)"
+    ]
+  }
+}

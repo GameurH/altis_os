@@ -1,0 +1,14 @@
+name: altis_auth
+description: Supabase Auth configuration, club/role context, and invite onboarding contracts for ALTIS.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.9.0
+
+dependencies:
+  altis_core: ^0.1.0
+
+dev_dependencies:
+  test: ^1.25.0

@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "==> [1/5] Dart format check"
+dart format --output=none --set-exit-if-changed apps packages
+
+echo "==> [2/5] Package & symlink boundary check"
+bash scripts/check_boundaries.sh
+
+echo "==> [3/5] Static analysis across workspace"
+dart analyze --fatal-infos apps packages
+
+echo "==> [4/5] Running Dart & Flutter unit/widget tests"
+dart test packages/altis_core/test
+dart test packages/modules/altis_auth/test
+dart test packages/modules/altis_sync/test
+(cd packages/altis_ui && flutter test)
+(cd apps/altis_athlete && flutter test)
+(cd apps/altis_coach && flutter test)
+
+echo "==> [5/5] Supabase local DB gate (runs when local Supabase stack is active)"
+if command -v supabase >/dev/null 2>&1 && supabase status >/dev/null 2>&1; then
+  supabase test db
+  supabase db advisors --local
+else
+  echo "INFO: Local Supabase stack not active in this environment; skipping live DB checks (run 'supabase start && supabase db reset --local && supabase test db' locally or in CI)."
+fi
+
+echo "OK: ALTIS single verification gate passed."

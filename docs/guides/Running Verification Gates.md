@@ -1,0 +1,38 @@
+---
+title: Running Verification Gates
+type: guide
+status: active
+updated: 2026-12-26
+code_refs:
+  - pubspec.yaml
+  - scripts/check.sh
+  - scripts/check_boundaries.sh
+  - scripts/check_docs.py
+  - .githooks/pre-commit
+related:
+  - docs/architecture/Agent Workflow and Skills.md
+  - docs/adrs/004-melos-monorepo-boundaries.md
+---
+
+## Why
+A single, deterministic verification gate guarantees that formatting, static analysis, pure-Dart boundaries, tests, RLS policies, documentation templates, and WIP caps stay green before any task is marked complete.
+
+## What
+ALTIS exposes two canonical workspace scripts via Melos 8 (`pubspec.yaml`):
+- **`melos run check`** (`scripts/check.sh`):
+  1. Verifies Dart formatting (`dart format --output=none --set-exit-if-changed apps packages`).
+  2. Runs `scripts/check_boundaries.sh` to guarantee `altis_core` has zero Flutter/Supabase/Drift imports and `altis_ui` has zero backend/module imports.
+  3. Runs `melos analyze --fatal-infos` across all workspace packages.
+  4. Runs pure-Dart and Flutter test suites across all workspace packages.
+  5. When Docker & Supabase CLI are running locally and `supabase/` files changed, runs `supabase test db` and `supabase db advisors --local`.
+- **`melos run check_docs`** (`scripts/check_docs.py`):
+  1. Validates `docs/` frontmatter keys, `Why / What / Rules / Where` headings, ~300-line cap, existing `code_refs`, and zero checklist/status leakage.
+  2. Validates `plans/` task/milestone schemas, WIP limits (≤2 `now` milestones, ≤3 `now` tasks), and `plans/HANDOFF.md` size (<8 KB).
+
+## Rules
+- Enable repo git hooks once per clone via `git config core.hooksPath .githooks`.
+- Both `melos run check` and `melos run check_docs` MUST exit `0` before marking any task `done` or opening a pull request.
+
+## Where
+- Melos script definitions: `pubspec.yaml`
+- Gate scripts & pre-commit hook: `scripts/check.sh`, `scripts/check_boundaries.sh`, `scripts/check_docs.py`, `.githooks/pre-commit`

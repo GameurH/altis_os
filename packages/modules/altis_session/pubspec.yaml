@@ -1,0 +1,12 @@
+name: altis_session
+description: Offline-first gym-floor workout runner, timer controller, and set logger for ALTIS.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.9.0
+
+dependencies:
+  altis_core: ^0.1.0
+  altis_sync: ^0.1.0

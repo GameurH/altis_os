@@ -1,0 +1,11 @@
+name: altis_club
+description: Club, Training Groups, Roster, and Scaling Tier contracts for ALTIS.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.9.0
+
+dependencies:
+  altis_core: ^0.1.0

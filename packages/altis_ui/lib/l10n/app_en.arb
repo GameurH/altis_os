@@ -1,0 +1,14 @@
+{
+  "@@locale": "en",
+  "appTitleAthlete": "ALTIS Athlete",
+  "appTitleCoach": "ALTIS Coach Studio",
+  "nonMedicalDisclaimer": "General athletic mobility & recovery coaching only—not medical advice or clinical rehabilitation. Stop and consult a licensed clinician if you experience sharp or persistent pain.",
+  "syncStatusOfflineQueued": "{count, plural, =1{1 set queued offline} other{{count} sets queued offline}}",
+  "@syncStatusOfflineQueued": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+}

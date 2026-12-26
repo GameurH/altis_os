@@ -1,0 +1,20 @@
+filters:
+  and:
+    - file.inFolder("plans/milestones")
+    - status != "killed"
+views:
+  - type: table
+    name: Horizon Roadmap
+    groupBy:
+      property: horizon
+      direction: ASC
+    order:
+      - milestone
+      - title
+      - status
+      - target
+      - gate
+      - kill
+    sort:
+      - property: milestone
+        direction: ASC

@@ -1,0 +1,29 @@
+name: altis_athlete
+description: ALTIS Athlete gym-floor companion app (iOS/Android, offline-first).
+version: 0.1.0+1
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.9.0
+  flutter: ">=3.35.0"
+
+dependencies:
+  altis_auth: ^0.1.0
+  altis_core: ^0.1.0
+  altis_media: ^0.1.0
+  altis_session: ^0.1.0
+  altis_sync: ^0.1.0
+  altis_ui: ^0.1.0
+  flutter:
+    sdk: flutter
+  get_it: ^8.0.0
+  go_router: ^14.6.0
+  material_ui: ^1.14.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
