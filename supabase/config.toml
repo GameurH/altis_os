@@ -26,3 +26,14 @@ enable_anonymous_sign_ins = false
 [storage]
 enabled = true
 file_size_limit = "25MiB"
+
+# All 3 Edge Functions verify caller JWTs explicitly via supabaseAdmin.auth.getUser(jwt).
+# Disabling Kong's legacy gateway JWT check avoids rejecting ES256 GoTrue tokens in CLI v3.
+[functions.publish-program-week]
+verify_jwt = false
+
+[functions.invite-member]
+verify_jwt = false
+
+[functions.accept-invite]
+verify_jwt = false

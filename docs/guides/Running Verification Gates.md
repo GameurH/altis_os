@@ -11,7 +11,9 @@ code_refs:
   - scripts/check_coverage.py
   - scripts/check_docs.py
   - scripts/smoke_offline_sync.sh
+  - scripts/smoke_coach_publish.sh
   - packages/modules/altis_session/test/offline_hybrid_smoke_test.dart
+  - packages/modules/altis_programs/test/coach_publish_e2e_smoke_test.dart
   - .githooks/pre-commit
 related:
   - docs/architecture/Agent Workflow and Skills.md
@@ -28,7 +30,7 @@ ALTIS exposes canonical workspace scripts via Melos 8 (`pubspec.yaml`) and runs 
   2. Runs `scripts/check_boundaries.sh` to guarantee `altis_core` has zero Flutter/Supabase/Drift imports and `altis_ui` has zero backend/module imports.
   3. Runs `dart analyze --fatal-infos apps packages` across all workspace packages.
   4. Runs pure-Dart and Flutter test suites across all workspace packages.
-  5. When Docker & Supabase CLI are running locally or in CI, runs `supabase test db`, `supabase db advisors --local`, and `scripts/smoke_offline_sync.sh` (`offline_hybrid_smoke_test.dart` against live Postgres + RLS).
+  5. When Docker & Supabase CLI are running locally or in CI, runs `supabase test db`, `supabase db advisors --local`, `scripts/smoke_offline_sync.sh` (`offline_hybrid_smoke_test.dart` against live Postgres + RLS), and `scripts/smoke_coach_publish.sh` (`coach_publish_e2e_smoke_test.dart` verifying 5-day hybrid publishing, `422`/`409` guards, and `<3s` hydrated Drift pull).
 - **`melos run coverage:core`** (`scripts/check_coverage.py`): Enforces ≥90% pure-Dart line coverage on `packages/altis_core`.
 - **`melos run check_docs`** (`scripts/check_docs.py`):
   1. Validates `docs/` frontmatter keys, `Why / What / Rules / Where` headings, ~300-line cap, existing `code_refs`, and zero checklist/status leakage.

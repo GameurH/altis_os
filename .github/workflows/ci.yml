@@ -125,3 +125,6 @@ jobs:
 
       - name: Run live offline-to-Supabase E2E hybrid smoke test
         run: bash scripts/smoke_offline_sync.sh
+
+      - name: Run live Coach Publish-to-Drift E2E smoke test (M02 gate)
+        run: bash scripts/smoke_coach_publish.sh

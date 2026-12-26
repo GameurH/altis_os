@@ -1136,5 +1136,151 @@ void main() {
         );
       },
     );
+
+    test(
+      'ProgramBuilderController.publishActiveWeek updates state, handles 409/422/403, and gates group_coach',
+      () async {
+        var activeRole = ClubRole.headCoach;
+        final ctxProvider = () => ClubSessionContext(
+          userId: _coachId,
+          clubId: _clubId,
+          role: activeRole,
+          assignedGroupIds: const <String>{_groupA},
+          groupRoles: const <String, GroupRole>{_groupA: GroupRole.coach},
+        );
+        var nextStatusCode = 200;
+        var nextErrorCode = '';
+        var gatewayCalls = 0;
+
+        final transport = _FakeHttpTransport((req) {
+          final path = req.uri.path;
+          if (req.method == 'GET' && path.endsWith('/programs')) {
+            return HttpResponseData(
+              statusCode: 200,
+              body: jsonEncode(<Object?>[
+                _programRow(id: _programId, status: 'draft', version: 1),
+              ]),
+            );
+          }
+          if (req.method == 'GET' && path.endsWith('/program_assignments')) {
+            return const HttpResponseData(statusCode: 200, body: '[]');
+          }
+          if (req.method == 'GET' && path.endsWith('/program_weeks')) {
+            return HttpResponseData(
+              statusCode: 200,
+              body: jsonEncode(<Object?>[_weekRow()]),
+            );
+          }
+          if (req.method == 'GET' && path.endsWith('/workout_templates')) {
+            return HttpResponseData(
+              statusCode: 200,
+              body: jsonEncode(<Object?>[
+                _templateRow(id: 'tpl-1', dayOfWeek: 1, title: 'Day 1'),
+              ]),
+            );
+          }
+          if (req.method == 'POST' &&
+              path.endsWith('/functions/v1/publish-program-week')) {
+            gatewayCalls++;
+            if (nextStatusCode == 200) {
+              return HttpResponseData(
+                statusCode: 200,
+                body: jsonEncode(<String, Object?>{
+                  'program_id': _programId,
+                  'program_week_id': _weekId,
+                  'club_id': _clubId,
+                  'status': 'published',
+                  'version': 2,
+                  'requires_non_medical_ack': true,
+                  'published_template_count': 1,
+                  'assigned_group_ids': <String>[_groupA, _groupB],
+                  'published_at': '2026-12-26T18:30:00Z',
+                }),
+              );
+            }
+            return HttpResponseData(
+              statusCode: nextStatusCode,
+              body: jsonEncode(<String, Object?>{
+                'error': 'error $nextErrorCode',
+                'code': nextErrorCode,
+              }),
+            );
+          }
+          return const HttpResponseData(statusCode: 404, body: '{}');
+        });
+
+        final controller = ProgramBuilderController(
+          repository: SupabaseProgramAuthoringRepository(
+            config: _testConfig(),
+            transport: transport,
+          ),
+          publishGateway: SupabaseProgramPublishGateway(
+            config: _testConfig(),
+            transport: transport,
+          ),
+          sessionContextProvider: ctxProvider,
+          accessTokenProvider: () => 'jwt',
+        );
+        addTearDown(controller.dispose);
+
+        expect(
+          await controller.openProgram(_programId),
+          isA<Ok<ProgramBuilderState>>(),
+        );
+
+        // group_coach is blocked locally before network call
+        activeRole = ClubRole.groupCoach;
+        final forbiddenLocal = await controller.publishActiveWeek(
+          groupIds: const <String>[_groupA],
+          startsOn: '2026-12-26',
+        );
+        expect(forbiddenLocal, isA<Err<PublishWeekResult>>());
+        expect(
+          (forbiddenLocal as Err<PublishWeekResult>).failure,
+          isA<AuthorizationFailure>(),
+        );
+        expect(gatewayCalls, 0);
+
+        // head_coach success updates program status, version, ack & assignments
+        activeRole = ClubRole.headCoach;
+        final ok = await controller.publishActiveWeek(
+          groupIds: const <String>[_groupA, _groupB],
+          startsOn: '2026-12-26',
+          acknowledgeNonMedical: true,
+        );
+        expect(ok, isA<Ok<PublishWeekResult>>());
+        expect(
+          controller.currentState.activeProgram?.status,
+          ProgramStatus.published,
+        );
+        expect(controller.currentState.activeProgram?.version, 2);
+        expect(
+          controller.currentState.activeProgram?.requiresNonMedicalAck,
+          isTrue,
+        );
+        expect(controller.currentState.activeWeek?.assignedGroupIds, <String>{
+          _groupA,
+          _groupB,
+        });
+
+        // Error propagation for 409, 422, 403
+        for (final entry in <(int, String, Type)>[
+          (409, 'VERSION_CONFLICT', ConflictFailure),
+          (422, 'NON_MEDICAL_ACK_REQUIRED', ValidationFailure),
+          (403, 'FORBIDDEN', AuthorizationFailure),
+        ]) {
+          nextStatusCode = entry.$1;
+          nextErrorCode = entry.$2;
+          final err = await controller.publishActiveWeek(
+            groupIds: const <String>[_groupA],
+            startsOn: '2026-12-26',
+          );
+          expect(err, isA<Err<PublishWeekResult>>());
+          final failure = (err as Err<PublishWeekResult>).failure;
+          expect(failure.runtimeType, entry.$3);
+          expect(controller.currentState.lastError?.code, entry.$2);
+        }
+      },
+    );
   });
 }

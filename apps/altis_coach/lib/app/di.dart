@@ -87,6 +87,7 @@ void configureCoachDependencies({
     coachDi.registerLazySingleton<ProgramBuilderController>(
       () => ProgramBuilderController(
         repository: coachDi<ProgramAuthoringRepository>(),
+        publishGateway: coachDi<ProgramPublishGateway>(),
         sessionContextProvider: _activeClubContext,
         accessTokenProvider: _activeAccessToken,
       ),
