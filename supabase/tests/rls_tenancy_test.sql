@@ -175,7 +175,7 @@ insert into public.programs (id, club_id, category, title, status) values
 
 insert into public.program_assignments (club_id, program_id, group_id, starts_on) values
   ('aaaaaaa1-aaaa-7aaa-8aaa-aaaaaaaaaaa1', 'aaaaaaa1-1000-7aaa-8aaa-000000000001', 'aaaaaaa1-0000-7aaa-8aaa-000000000001', current_date),
-  ('aaaaaaa1-aaaa-7aaa-8aaa-000000000002', 'aaaaaaa1-1000-7aaa-8aaa-000000000002', 'aaaaaaa1-0000-7aaa-8aaa-000000000002', current_date);
+  ('aaaaaaa1-aaaa-7aaa-8aaa-aaaaaaaaaaa1', 'aaaaaaa1-1000-7aaa-8aaa-000000000002', 'aaaaaaa1-0000-7aaa-8aaa-000000000002', current_date);
 
 insert into public.program_weeks (id, club_id, program_id, week_number) values
   ('aaaaaaa1-2000-7aaa-8aaa-000000000001', 'aaaaaaa1-aaaa-7aaa-8aaa-aaaaaaaaaaa1', 'aaaaaaa1-1000-7aaa-8aaa-000000000001', 1),
