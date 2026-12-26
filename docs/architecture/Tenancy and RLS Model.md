@@ -7,7 +7,11 @@ code_refs:
   - supabase/config.toml
   - supabase/migrations/20261226000002_rls_and_storage.sql
   - supabase/migrations/20261226000004_rls_and_tenancy_hardening.sql
+  - supabase/functions/_shared/invite_helpers.ts
+  - supabase/functions/invite-member/index.ts
+  - supabase/functions/accept-invite/index.ts
   - supabase/tests/rls_tenancy_test.sql
+  - packages/modules/altis_auth/lib/altis_auth.dart
 related:
   - docs/adrs/003-rls-multi-tenant-isolation.md
   - docs/Glossary.md
