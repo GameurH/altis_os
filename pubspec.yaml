@@ -46,6 +46,10 @@ melos:
       description: Validate docs/ template, code_refs, 300-line cap, plans/ WIP caps, and HANDOFF.md size.
       run: python3 scripts/check_docs.py
 
+    coverage:core:
+      description: Enforce >=90% pure-Dart line coverage on packages/altis_core.
+      run: python3 scripts/check_coverage.py
+
     check:
       description: Single verification gate (format, boundaries, analyze, tests, and local Supabase checks when available).
       run: bash scripts/check.sh
