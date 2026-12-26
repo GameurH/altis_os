@@ -1,7 +1,7 @@
 ---
 title: Build altis_coach Club Roster, Exercise Library & Polymorphic Weekly Block Builder UI
 area: COACH
-status: next
+status: now
 rank: 250
 needs:
   - COACH-1

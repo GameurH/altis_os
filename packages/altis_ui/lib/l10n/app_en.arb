@@ -58,5 +58,213 @@
   "timerLabelEmom": "EMOM",
   "timerLabelAmrap": "AMRAP",
   "timerLabelForTime": "For Time",
-  "timerLabelInterval": "Interval"
+  "timerLabelInterval": "Interval",
+  "actionDismiss": "Dismiss",
+  "actionCancel": "Cancel",
+  "actionSave": "Save",
+  "actionCreate": "Create",
+  "actionEdit": "Edit",
+  "actionDelete": "Delete",
+  "actionArchive": "Archive",
+  "actionRefresh": "Refresh",
+  "actionRetry": "Retry",
+  "actionPreview": "Preview",
+  "actionClose": "Close",
+  "categoryStrengthHypertrophy": "Strength & Hypertrophy",
+  "categoryConditioningHiit": "Conditioning / HIIT",
+  "categorySportSkill": "Sport & Skill",
+  "categoryMobilityRecovery": "Mobility & Recovery",
+  "categoryPeriodizedHybrid": "Periodized Hybrid",
+  "categoryStrengthShort": "Strength",
+  "categoryConditioningShort": "HIIT",
+  "categorySportSkillShort": "Skill",
+  "categoryMobilityShort": "Mobility",
+  "categoryHybridShort": "Hybrid",
+  "blockTypeStraightSets": "Straight Sets",
+  "blockTypeSuperset": "Superset",
+  "blockTypeCircuit": "Circuit",
+  "blockTypeEmom": "EMOM",
+  "blockTypeAmrap": "AMRAP",
+  "blockTypeForTime": "For Time",
+  "blockTypeInterval": "Interval",
+  "blockTypeSkillDrill": "Skill Drill",
+  "blockTypeMobilityFlow": "Mobility Flow",
+  "blockTypeBenchmarkTest": "Benchmark Test",
+  "prescriptionLoadReps": "Load & Reps",
+  "prescriptionPct1Rm": "%1RM",
+  "prescriptionRpeRir": "RPE / RIR",
+  "prescriptionTimeInterval": "Time Interval",
+  "prescriptionDistancePace": "Distance / Pace",
+  "prescriptionHoldBreath": "Hold & Breath",
+  "prescriptionDrillQuality": "Drill Quality",
+  "coachNavRoster": "Roster",
+  "coachNavExercises": "Exercises",
+  "coachNavPrograms": "Programs",
+  "coachNavWeekBuilder": "Week Builder",
+  "coachStudioSubtitle": "Multi-Category Polymorphic Programming",
+  "coachReadOnlyScopeNotice": "Group Coach view: you can edit drafts and Training Groups assigned to you.",
+  "roleClubOwner": "Club Owner",
+  "roleHeadCoach": "Head Coach",
+  "roleGroupCoach": "Group Coach",
+  "roleAthlete": "Athlete",
+  "rosterTitle": "Club & Group Roster",
+  "rosterTrainingGroupsHeading": "Training Groups",
+  "rosterAthletesHeading": "Athletes",
+  "rosterCreateGroupAction": "New Training Group",
+  "rosterArchiveGroupAction": "Archive Group",
+  "rosterArchivedBadge": "Archived",
+  "rosterInviteMemberAction": "Invite Member",
+  "rosterInviteEmailLabel": "Email address",
+  "rosterInviteRoleLabel": "Club role",
+  "rosterInviteSendAction": "Send Invite",
+  "rosterGroupNameLabel": "Training Group name",
+  "rosterDisciplineTagLabel": "Discipline tag",
+  "rosterScalingTierLabel": "Scaling Tier",
+  "rosterMemberCount": "{count, plural, =0{No members} =1{1 member} other{{count} members}}",
+  "@rosterMemberCount": {
+    "description": "Count of members in a Training Group or Club.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rosterGroupCount": "{count, plural, =0{No Training Groups} =1{1 Training Group} other{{count} Training Groups}}",
+  "@rosterGroupCount": {
+    "description": "Count of Training Groups in a Club.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rosterEmptyGroups": "Create a Training Group to organize athletes and assign programs.",
+  "exerciseLibraryTitle": "Exercise Library",
+  "exerciseSearchHint": "Search exercises, patterns, or equipment",
+  "exerciseCreateAction": "New Exercise",
+  "exerciseGlobalSeedBadge": "Global Seed",
+  "exerciseClubOwnedBadge": "Club Exercise",
+  "exerciseGlobalReadOnlyHint": "Global seed exercises are read-only across all Clubs.",
+  "exerciseNameLabel": "Exercise name",
+  "exerciseMovementPatternLabel": "Movement pattern",
+  "exerciseEquipmentLabel": "Equipment",
+  "exerciseCuesLabel": "Coaching cues",
+  "exerciseRecoveryMovementLabel": "Mobility / recovery movement",
+  "exerciseEmptySearch": "No exercises match your current search.",
+  "programsTitle": "Programs",
+  "programCreateAction": "New Program",
+  "programTitleLabel": "Program title",
+  "programCategoryLabel": "Program Category",
+  "programDescriptionLabel": "Description",
+  "programStatusDraft": "Draft",
+  "programStatusPublished": "Published",
+  "programStatusArchived": "Archived",
+  "programVersionLabel": "v{version}",
+  "@programVersionLabel": {
+    "description": "Short version badge for a program.",
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "weekBuilderTitle": "Week {weekNumber}",
+  "@weekBuilderTitle": {
+    "description": "Header title for a Program Week in Coach Studio.",
+    "placeholders": {
+      "weekNumber": {
+        "type": "int"
+      }
+    }
+  },
+  "weekPhaseLabel": "Phase: {phase}",
+  "@weekPhaseLabel": {
+    "description": "Training phase label for a Program Week.",
+    "placeholders": {
+      "phase": {
+        "type": "String"
+      }
+    }
+  },
+  "weekDeloadLabel": "Deload {percent}%",
+  "@weekDeloadLabel": {
+    "description": "Deload percentage badge for a Program Week.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "weekDayShortMon": "Mon",
+  "weekDayShortTue": "Tue",
+  "weekDayShortWed": "Wed",
+  "weekDayShortThu": "Thu",
+  "weekDayShortFri": "Fri",
+  "weekDayShortSat": "Sat",
+  "weekDayShortSun": "Sun",
+  "builderAddBlockAction": "Add Block",
+  "builderAddWorkoutDayAction": "Add Workout",
+  "builderQuickPresetsHeading": "Quick Presets",
+  "builderScalingPreviewHeading": "Tier Preview",
+  "builderScalingVariantsHeading": "Scaling Variants",
+  "builderPrescriptionHeading": "Prescription",
+  "builderBlockCount": "{count, plural, =0{No blocks} =1{1 block} other{{count} blocks}}",
+  "@builderBlockCount": {
+    "description": "Count of Workout Blocks in a Workout Template.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "builderEmptyDay": "No Workout Blocks scheduled for this day.",
+  "builderSaveChangesAction": "Save Changes",
+  "builderUnsavedChangesNotice": "You have unsaved edits in this Program Week.",
+  "publishWeekAction": "Publish Week",
+  "publishDialogTitle": "Publish Program Week",
+  "publishSelectGroupsLabel": "Select Training Groups",
+  "publishStartsOnLabel": "Starts on",
+  "publishEndsOnLabel": "Ends on (optional)",
+  "publishConfirmNonMedicalLabel": "I confirm this track provides general athletic mobility & recovery coaching only (non-medical).",
+  "publishSuccessTitle": "Week Published",
+  "publishSummaryTemplates": "{count, plural, =1{1 Workout Template} other{{count} Workout Templates}}",
+  "@publishSummaryTemplates": {
+    "description": "Count of Workout Templates published in a week.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "publishSummaryGroups": "{count, plural, =1{1 Training Group} other{{count} Training Groups}}",
+  "@publishSummaryGroups": {
+    "description": "Count of Training Groups targeted by a publish action.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "publishSuccessMessage": "Published {templates} to {groups} (v{version}).",
+  "@publishSuccessMessage": {
+    "description": "Summary banner message shown after publishing a Program Week.",
+    "placeholders": {
+      "templates": {
+        "type": "String"
+      },
+      "groups": {
+        "type": "String"
+      },
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "publishConflictTitle": "Version Conflict",
+  "publishConflictMessage": "Another coach updated this program since you opened it. Refresh to load the latest version before retrying.",
+  "publishPermissionDeniedTitle": "Permission Required",
+  "publishPermissionDeniedMessage": "Your Club role does not allow publishing to the selected Training Groups.",
+  "publishValidationErrorTitle": "Cannot Publish Week",
+  "publishValidationErrorMessage": "Select at least one active Training Group and ensure every Workout Block is valid.",
+  "publishRefreshAndRetryAction": "Refresh & Retry"
 }

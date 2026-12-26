@@ -207,6 +207,738 @@ abstract class AltisLocalizations {
   /// In en, this message translates to:
   /// **'Interval'**
   String get timerLabelInterval;
+
+  /// No description provided for @actionDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get actionDismiss;
+
+  /// No description provided for @actionCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get actionCancel;
+
+  /// No description provided for @actionSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get actionSave;
+
+  /// No description provided for @actionCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get actionCreate;
+
+  /// No description provided for @actionEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get actionEdit;
+
+  /// No description provided for @actionDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get actionDelete;
+
+  /// No description provided for @actionArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get actionArchive;
+
+  /// No description provided for @actionRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get actionRefresh;
+
+  /// No description provided for @actionRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get actionRetry;
+
+  /// No description provided for @actionPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get actionPreview;
+
+  /// No description provided for @actionClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get actionClose;
+
+  /// No description provided for @categoryStrengthHypertrophy.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength & Hypertrophy'**
+  String get categoryStrengthHypertrophy;
+
+  /// No description provided for @categoryConditioningHiit.
+  ///
+  /// In en, this message translates to:
+  /// **'Conditioning / HIIT'**
+  String get categoryConditioningHiit;
+
+  /// No description provided for @categorySportSkill.
+  ///
+  /// In en, this message translates to:
+  /// **'Sport & Skill'**
+  String get categorySportSkill;
+
+  /// No description provided for @categoryMobilityRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobility & Recovery'**
+  String get categoryMobilityRecovery;
+
+  /// No description provided for @categoryPeriodizedHybrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Periodized Hybrid'**
+  String get categoryPeriodizedHybrid;
+
+  /// No description provided for @categoryStrengthShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength'**
+  String get categoryStrengthShort;
+
+  /// No description provided for @categoryConditioningShort.
+  ///
+  /// In en, this message translates to:
+  /// **'HIIT'**
+  String get categoryConditioningShort;
+
+  /// No description provided for @categorySportSkillShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill'**
+  String get categorySportSkillShort;
+
+  /// No description provided for @categoryMobilityShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobility'**
+  String get categoryMobilityShort;
+
+  /// No description provided for @categoryHybridShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Hybrid'**
+  String get categoryHybridShort;
+
+  /// No description provided for @blockTypeStraightSets.
+  ///
+  /// In en, this message translates to:
+  /// **'Straight Sets'**
+  String get blockTypeStraightSets;
+
+  /// No description provided for @blockTypeSuperset.
+  ///
+  /// In en, this message translates to:
+  /// **'Superset'**
+  String get blockTypeSuperset;
+
+  /// No description provided for @blockTypeCircuit.
+  ///
+  /// In en, this message translates to:
+  /// **'Circuit'**
+  String get blockTypeCircuit;
+
+  /// No description provided for @blockTypeEmom.
+  ///
+  /// In en, this message translates to:
+  /// **'EMOM'**
+  String get blockTypeEmom;
+
+  /// No description provided for @blockTypeAmrap.
+  ///
+  /// In en, this message translates to:
+  /// **'AMRAP'**
+  String get blockTypeAmrap;
+
+  /// No description provided for @blockTypeForTime.
+  ///
+  /// In en, this message translates to:
+  /// **'For Time'**
+  String get blockTypeForTime;
+
+  /// No description provided for @blockTypeInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Interval'**
+  String get blockTypeInterval;
+
+  /// No description provided for @blockTypeSkillDrill.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill Drill'**
+  String get blockTypeSkillDrill;
+
+  /// No description provided for @blockTypeMobilityFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobility Flow'**
+  String get blockTypeMobilityFlow;
+
+  /// No description provided for @blockTypeBenchmarkTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Benchmark Test'**
+  String get blockTypeBenchmarkTest;
+
+  /// No description provided for @prescriptionLoadReps.
+  ///
+  /// In en, this message translates to:
+  /// **'Load & Reps'**
+  String get prescriptionLoadReps;
+
+  /// No description provided for @prescriptionPct1Rm.
+  ///
+  /// In en, this message translates to:
+  /// **'%1RM'**
+  String get prescriptionPct1Rm;
+
+  /// No description provided for @prescriptionRpeRir.
+  ///
+  /// In en, this message translates to:
+  /// **'RPE / RIR'**
+  String get prescriptionRpeRir;
+
+  /// No description provided for @prescriptionTimeInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Time Interval'**
+  String get prescriptionTimeInterval;
+
+  /// No description provided for @prescriptionDistancePace.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance / Pace'**
+  String get prescriptionDistancePace;
+
+  /// No description provided for @prescriptionHoldBreath.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold & Breath'**
+  String get prescriptionHoldBreath;
+
+  /// No description provided for @prescriptionDrillQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Drill Quality'**
+  String get prescriptionDrillQuality;
+
+  /// No description provided for @coachNavRoster.
+  ///
+  /// In en, this message translates to:
+  /// **'Roster'**
+  String get coachNavRoster;
+
+  /// No description provided for @coachNavExercises.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercises'**
+  String get coachNavExercises;
+
+  /// No description provided for @coachNavPrograms.
+  ///
+  /// In en, this message translates to:
+  /// **'Programs'**
+  String get coachNavPrograms;
+
+  /// No description provided for @coachNavWeekBuilder.
+  ///
+  /// In en, this message translates to:
+  /// **'Week Builder'**
+  String get coachNavWeekBuilder;
+
+  /// No description provided for @coachStudioSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Multi-Category Polymorphic Programming'**
+  String get coachStudioSubtitle;
+
+  /// No description provided for @coachReadOnlyScopeNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Group Coach view: you can edit drafts and Training Groups assigned to you.'**
+  String get coachReadOnlyScopeNotice;
+
+  /// No description provided for @roleClubOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Club Owner'**
+  String get roleClubOwner;
+
+  /// No description provided for @roleHeadCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'Head Coach'**
+  String get roleHeadCoach;
+
+  /// No description provided for @roleGroupCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'Group Coach'**
+  String get roleGroupCoach;
+
+  /// No description provided for @roleAthlete.
+  ///
+  /// In en, this message translates to:
+  /// **'Athlete'**
+  String get roleAthlete;
+
+  /// No description provided for @rosterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Club & Group Roster'**
+  String get rosterTitle;
+
+  /// No description provided for @rosterTrainingGroupsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Training Groups'**
+  String get rosterTrainingGroupsHeading;
+
+  /// No description provided for @rosterAthletesHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Athletes'**
+  String get rosterAthletesHeading;
+
+  /// No description provided for @rosterCreateGroupAction.
+  ///
+  /// In en, this message translates to:
+  /// **'New Training Group'**
+  String get rosterCreateGroupAction;
+
+  /// No description provided for @rosterArchiveGroupAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive Group'**
+  String get rosterArchiveGroupAction;
+
+  /// No description provided for @rosterArchivedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get rosterArchivedBadge;
+
+  /// No description provided for @rosterInviteMemberAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite Member'**
+  String get rosterInviteMemberAction;
+
+  /// No description provided for @rosterInviteEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address'**
+  String get rosterInviteEmailLabel;
+
+  /// No description provided for @rosterInviteRoleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Club role'**
+  String get rosterInviteRoleLabel;
+
+  /// No description provided for @rosterInviteSendAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Invite'**
+  String get rosterInviteSendAction;
+
+  /// No description provided for @rosterGroupNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Training Group name'**
+  String get rosterGroupNameLabel;
+
+  /// No description provided for @rosterDisciplineTagLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Discipline tag'**
+  String get rosterDisciplineTagLabel;
+
+  /// No description provided for @rosterScalingTierLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Scaling Tier'**
+  String get rosterScalingTierLabel;
+
+  /// Count of members in a Training Group or Club.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No members} =1{1 member} other{{count} members}}'**
+  String rosterMemberCount(int count);
+
+  /// Count of Training Groups in a Club.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No Training Groups} =1{1 Training Group} other{{count} Training Groups}}'**
+  String rosterGroupCount(int count);
+
+  /// No description provided for @rosterEmptyGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a Training Group to organize athletes and assign programs.'**
+  String get rosterEmptyGroups;
+
+  /// No description provided for @exerciseLibraryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise Library'**
+  String get exerciseLibraryTitle;
+
+  /// No description provided for @exerciseSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search exercises, patterns, or equipment'**
+  String get exerciseSearchHint;
+
+  /// No description provided for @exerciseCreateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'New Exercise'**
+  String get exerciseCreateAction;
+
+  /// No description provided for @exerciseGlobalSeedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Global Seed'**
+  String get exerciseGlobalSeedBadge;
+
+  /// No description provided for @exerciseClubOwnedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Club Exercise'**
+  String get exerciseClubOwnedBadge;
+
+  /// No description provided for @exerciseGlobalReadOnlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Global seed exercises are read-only across all Clubs.'**
+  String get exerciseGlobalReadOnlyHint;
+
+  /// No description provided for @exerciseNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise name'**
+  String get exerciseNameLabel;
+
+  /// No description provided for @exerciseMovementPatternLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Movement pattern'**
+  String get exerciseMovementPatternLabel;
+
+  /// No description provided for @exerciseEquipmentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipment'**
+  String get exerciseEquipmentLabel;
+
+  /// No description provided for @exerciseCuesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Coaching cues'**
+  String get exerciseCuesLabel;
+
+  /// No description provided for @exerciseRecoveryMovementLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobility / recovery movement'**
+  String get exerciseRecoveryMovementLabel;
+
+  /// No description provided for @exerciseEmptySearch.
+  ///
+  /// In en, this message translates to:
+  /// **'No exercises match your current search.'**
+  String get exerciseEmptySearch;
+
+  /// No description provided for @programsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Programs'**
+  String get programsTitle;
+
+  /// No description provided for @programCreateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'New Program'**
+  String get programCreateAction;
+
+  /// No description provided for @programTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Program title'**
+  String get programTitleLabel;
+
+  /// No description provided for @programCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Program Category'**
+  String get programCategoryLabel;
+
+  /// No description provided for @programDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get programDescriptionLabel;
+
+  /// No description provided for @programStatusDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get programStatusDraft;
+
+  /// No description provided for @programStatusPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Published'**
+  String get programStatusPublished;
+
+  /// No description provided for @programStatusArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get programStatusArchived;
+
+  /// Short version badge for a program.
+  ///
+  /// In en, this message translates to:
+  /// **'v{version}'**
+  String programVersionLabel(int version);
+
+  /// Header title for a Program Week in Coach Studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Week {weekNumber}'**
+  String weekBuilderTitle(int weekNumber);
+
+  /// Training phase label for a Program Week.
+  ///
+  /// In en, this message translates to:
+  /// **'Phase: {phase}'**
+  String weekPhaseLabel(String phase);
+
+  /// Deload percentage badge for a Program Week.
+  ///
+  /// In en, this message translates to:
+  /// **'Deload {percent}%'**
+  String weekDeloadLabel(int percent);
+
+  /// No description provided for @weekDayShortMon.
+  ///
+  /// In en, this message translates to:
+  /// **'Mon'**
+  String get weekDayShortMon;
+
+  /// No description provided for @weekDayShortTue.
+  ///
+  /// In en, this message translates to:
+  /// **'Tue'**
+  String get weekDayShortTue;
+
+  /// No description provided for @weekDayShortWed.
+  ///
+  /// In en, this message translates to:
+  /// **'Wed'**
+  String get weekDayShortWed;
+
+  /// No description provided for @weekDayShortThu.
+  ///
+  /// In en, this message translates to:
+  /// **'Thu'**
+  String get weekDayShortThu;
+
+  /// No description provided for @weekDayShortFri.
+  ///
+  /// In en, this message translates to:
+  /// **'Fri'**
+  String get weekDayShortFri;
+
+  /// No description provided for @weekDayShortSat.
+  ///
+  /// In en, this message translates to:
+  /// **'Sat'**
+  String get weekDayShortSat;
+
+  /// No description provided for @weekDayShortSun.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun'**
+  String get weekDayShortSun;
+
+  /// No description provided for @builderAddBlockAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Block'**
+  String get builderAddBlockAction;
+
+  /// No description provided for @builderAddWorkoutDayAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Workout'**
+  String get builderAddWorkoutDayAction;
+
+  /// No description provided for @builderQuickPresetsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Presets'**
+  String get builderQuickPresetsHeading;
+
+  /// No description provided for @builderScalingPreviewHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Tier Preview'**
+  String get builderScalingPreviewHeading;
+
+  /// No description provided for @builderScalingVariantsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Scaling Variants'**
+  String get builderScalingVariantsHeading;
+
+  /// No description provided for @builderPrescriptionHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Prescription'**
+  String get builderPrescriptionHeading;
+
+  /// Count of Workout Blocks in a Workout Template.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No blocks} =1{1 block} other{{count} blocks}}'**
+  String builderBlockCount(int count);
+
+  /// No description provided for @builderEmptyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'No Workout Blocks scheduled for this day.'**
+  String get builderEmptyDay;
+
+  /// No description provided for @builderSaveChangesAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Changes'**
+  String get builderSaveChangesAction;
+
+  /// No description provided for @builderUnsavedChangesNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'You have unsaved edits in this Program Week.'**
+  String get builderUnsavedChangesNotice;
+
+  /// No description provided for @publishWeekAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish Week'**
+  String get publishWeekAction;
+
+  /// No description provided for @publishDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish Program Week'**
+  String get publishDialogTitle;
+
+  /// No description provided for @publishSelectGroupsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Training Groups'**
+  String get publishSelectGroupsLabel;
+
+  /// No description provided for @publishStartsOnLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts on'**
+  String get publishStartsOnLabel;
+
+  /// No description provided for @publishEndsOnLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends on (optional)'**
+  String get publishEndsOnLabel;
+
+  /// No description provided for @publishConfirmNonMedicalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'I confirm this track provides general athletic mobility & recovery coaching only (non-medical).'**
+  String get publishConfirmNonMedicalLabel;
+
+  /// No description provided for @publishSuccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Week Published'**
+  String get publishSuccessTitle;
+
+  /// Count of Workout Templates published in a week.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 Workout Template} other{{count} Workout Templates}}'**
+  String publishSummaryTemplates(int count);
+
+  /// Count of Training Groups targeted by a publish action.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 Training Group} other{{count} Training Groups}}'**
+  String publishSummaryGroups(int count);
+
+  /// Summary banner message shown after publishing a Program Week.
+  ///
+  /// In en, this message translates to:
+  /// **'Published {templates} to {groups} (v{version}).'**
+  String publishSuccessMessage(String templates, String groups, int version);
+
+  /// No description provided for @publishConflictTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Version Conflict'**
+  String get publishConflictTitle;
+
+  /// No description provided for @publishConflictMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Another coach updated this program since you opened it. Refresh to load the latest version before retrying.'**
+  String get publishConflictMessage;
+
+  /// No description provided for @publishPermissionDeniedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission Required'**
+  String get publishPermissionDeniedTitle;
+
+  /// No description provided for @publishPermissionDeniedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Club role does not allow publishing to the selected Training Groups.'**
+  String get publishPermissionDeniedMessage;
+
+  /// No description provided for @publishValidationErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot Publish Week'**
+  String get publishValidationErrorTitle;
+
+  /// No description provided for @publishValidationErrorMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one active Training Group and ensure every Workout Block is valid.'**
+  String get publishValidationErrorMessage;
+
+  /// No description provided for @publishRefreshAndRetryAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh & Retry'**
+  String get publishRefreshAndRetryAction;
 }
 
 class _AltisLocalizationsDelegate

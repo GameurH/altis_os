@@ -22,6 +22,56 @@ abstract final class AltisTheme {
       outline: AltisTokens.borderDark,
     ),
     materialTapTargetSize: MaterialTapTargetSize.padded,
+    appBarTheme: const AppBarTheme(
+      backgroundColor: AltisTokens.surfaceDark,
+      foregroundColor: AltisTokens.onSurfaceDark,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+    ),
+    dividerTheme: const DividerThemeData(
+      color: AltisTokens.borderDark,
+      thickness: 1,
+      space: 1,
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: AltisTokens.surfaceDark,
+      indicatorColor: AltisTokens.accentPrimary,
+      iconTheme: WidgetStateProperty.resolveWith(
+        (states) => IconThemeData(
+          color: states.contains(WidgetState.selected)
+              ? AltisTokens.onAccentDark
+              : AltisTokens.onSurfaceMutedDark,
+        ),
+      ),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => TextStyle(
+          fontSize: 12,
+          fontWeight: states.contains(WidgetState.selected)
+              ? FontWeight.w700
+              : FontWeight.w500,
+          color: states.contains(WidgetState.selected)
+              ? AltisTokens.onSurfaceDark
+              : AltisTokens.onSurfaceMutedDark,
+        ),
+      ),
+    ),
+    navigationRailTheme: const NavigationRailThemeData(
+      backgroundColor: AltisTokens.surfaceDark,
+      useIndicator: true,
+      indicatorColor: AltisTokens.accentPrimary,
+      selectedIconTheme: IconThemeData(color: AltisTokens.onAccentDark),
+      unselectedIconTheme: IconThemeData(color: AltisTokens.onSurfaceMutedDark),
+      selectedLabelTextStyle: TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w700,
+        color: AltisTokens.onSurfaceDark,
+      ),
+      unselectedLabelTextStyle: TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w500,
+        color: AltisTokens.onSurfaceMutedDark,
+      ),
+    ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size(
@@ -69,6 +119,58 @@ abstract final class AltisTheme {
       outline: AltisTokens.borderLight,
     ),
     materialTapTargetSize: MaterialTapTargetSize.padded,
+    appBarTheme: const AppBarTheme(
+      backgroundColor: AltisTokens.surfaceLight,
+      foregroundColor: AltisTokens.onSurfaceLight,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+    ),
+    dividerTheme: const DividerThemeData(
+      color: AltisTokens.borderLight,
+      thickness: 1,
+      space: 1,
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: AltisTokens.surfaceLight,
+      indicatorColor: AltisTokens.accentPrimaryLight,
+      iconTheme: WidgetStateProperty.resolveWith(
+        (states) => IconThemeData(
+          color: states.contains(WidgetState.selected)
+              ? AltisTokens.onAccentLight
+              : AltisTokens.onSurfaceMutedLight,
+        ),
+      ),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => TextStyle(
+          fontSize: 12,
+          fontWeight: states.contains(WidgetState.selected)
+              ? FontWeight.w700
+              : FontWeight.w500,
+          color: states.contains(WidgetState.selected)
+              ? AltisTokens.onSurfaceLight
+              : AltisTokens.onSurfaceMutedLight,
+        ),
+      ),
+    ),
+    navigationRailTheme: const NavigationRailThemeData(
+      backgroundColor: AltisTokens.surfaceLight,
+      useIndicator: true,
+      indicatorColor: AltisTokens.accentPrimaryLight,
+      selectedIconTheme: IconThemeData(color: AltisTokens.onAccentLight),
+      unselectedIconTheme: IconThemeData(
+        color: AltisTokens.onSurfaceMutedLight,
+      ),
+      selectedLabelTextStyle: TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w700,
+        color: AltisTokens.onSurfaceLight,
+      ),
+      unselectedLabelTextStyle: TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w500,
+        color: AltisTokens.onSurfaceMutedLight,
+      ),
+    ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size(
