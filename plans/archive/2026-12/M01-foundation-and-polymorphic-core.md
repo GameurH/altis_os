@@ -2,7 +2,7 @@
 title: Foundation, Multi-Tenant Auth & Polymorphic Core
 milestone: M01
 horizon: H1
-status: now
+status: done
 target: Monorepo, Supabase schema + RLS/pgTAP, pure-Dart polymorphic engine, Drift outbox sync, and operator-provisioned club invite flow.
 gate: 100% pgTAP cross-club & 4-role tests pass; altis_core validates all 5 program categories at >=90% coverage; melos run check and check_docs pass in CI.
 kill: If polymorphic JSONB requires category-specific DDL forks or RLS latency exceeds 25ms p95 on 50k seeded set_logs, pause M02 UI work and refactor schema/indexes first.
