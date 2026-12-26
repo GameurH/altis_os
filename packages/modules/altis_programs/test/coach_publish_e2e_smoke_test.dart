@@ -285,6 +285,7 @@ void main() {
       final envAthleteJwt = env['SMOKE_ATHLETE_JWT'];
       final envAthleteId = env['SMOKE_ATHLETE_ID'];
       final envOtherJwt = env['SMOKE_OTHER_CLUB_JWT'];
+      final envOtherId = env['SMOKE_OTHER_ATHLETE_ID'];
 
       final isLiveMode =
           envUrl != null &&
@@ -317,6 +318,9 @@ void main() {
           ? envAthleteId
           : '01940000-0000-7000-8000-000000009102';
       final otherClubJwt = isLiveMode ? envOtherJwt : 'jwt-other';
+      final otherAthleteId = (envOtherId != null && envOtherId.isNotEmpty)
+          ? envOtherId
+          : '01940000-0000-7000-8000-000000009103';
 
       final httpTransport = isLiveMode
           ? DartIoSupabaseHttpTransport()
@@ -572,9 +576,13 @@ void main() {
       );
       final otherPullRes = await otherPuller.pullClubDeltas(
         clubId: _apexClubId,
-        athleteId: 'other-athlete',
+        athleteId: otherAthleteId,
       );
-      expect(otherPullRes, isA<Ok<int>>());
+      expect(
+        otherPullRes,
+        isA<Ok<int>>(),
+        reason: 'Expected Ok<int>, got $otherPullRes',
+      );
       final leakedTemplates = await otherDb.getCachedWorkoutTemplates(
         _apexClubId,
       );

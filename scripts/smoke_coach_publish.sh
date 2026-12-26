@@ -136,6 +136,7 @@ SMOKE_COACH_ID="$COACH_ID" \
 SMOKE_ATHLETE_JWT="$ATHLETE_JWT" \
 SMOKE_ATHLETE_ID="$ATHLETE_ID" \
 SMOKE_OTHER_CLUB_JWT="$OTHER_JWT" \
+SMOKE_OTHER_ATHLETE_ID="$OTHER_ID" \
 dart test packages/modules/altis_programs/test/coach_publish_e2e_smoke_test.dart
 
 echo "OK: M02 COACH-4 live Publish-to-Drift smoke test passed."
