@@ -421,5 +421,128 @@ void main() {
         await controller.dispose();
       },
     );
+
+    test(
+      'signInWithPassword authenticates, parses expires_at, maps 400, and clears session on hydration failure',
+      () async {
+        var authStatus = 200;
+        var authBody = jsonEncode({
+          'access_token': 'jwt-live',
+          'expires_at': 1798323000,
+          'user': {'id': 'u-coach', 'email': 'coach@altis.club'},
+        });
+        var membershipsStatus = 200;
+        var membershipsBody = jsonEncode([
+          {
+            'club_id': 'c1',
+            'user_id': 'u-coach',
+            'role': 'club_owner',
+            'status': 'active',
+          },
+        ]);
+
+        final transport = _FakeHttpTransport(({
+          required method,
+          required uri,
+          required headers,
+          body,
+        }) async {
+          if (uri.path.endsWith('/auth/v1/token') &&
+              uri.queryParameters['grant_type'] == 'password') {
+            return HttpResponseData(statusCode: authStatus, body: authBody);
+          }
+          if (uri.path.endsWith('/rest/v1/club_memberships')) {
+            return HttpResponseData(
+              statusCode: membershipsStatus,
+              body: membershipsBody,
+            );
+          }
+          if (uri.path.endsWith('/rest/v1/group_memberships')) {
+            return HttpResponseData(
+              statusCode: 200,
+              body: jsonEncode([
+                {
+                  'club_id': 'c1',
+                  'group_id': 'g1',
+                  'user_id': 'u-coach',
+                  'group_role': 'coach',
+                  'assigned_tier': 'rx',
+                },
+              ]),
+            );
+          }
+          return const HttpResponseData(statusCode: 404, body: '{}');
+        });
+
+        final repo = SupabaseAuthRepository(
+          config: config,
+          transport: transport,
+        );
+        final gateway = SupabaseClubInviteGateway(
+          config: config,
+          transport: transport,
+        );
+        final controller = AuthSessionController(
+          repository: repo,
+          inviteGateway: gateway,
+        );
+
+        // 1. Success path
+        final ok = await controller.signInWithPassword(
+          email: '  coach@altis.club  ',
+          password: 'ValidPassword!',
+        );
+        expect(ok, isA<Ok<ClubSessionContext>>());
+        final authed = controller.currentState as AuthAuthenticated;
+        expect(authed.session.accessToken, 'jwt-live');
+        expect(authed.session.email, 'coach@altis.club');
+        expect(
+          authed.session.expiresAt,
+          DateTime.fromMillisecondsSinceEpoch(1798323000 * 1000, isUtc: true),
+        );
+        expect(authed.context.role, ClubRole.clubOwner);
+
+        // 2. Invalid credentials (400 with GoTrue error_description)
+        await controller.signOut();
+        authStatus = 400;
+        authBody = jsonEncode({
+          'error': 'invalid_grant',
+          'error_description': 'Invalid login credentials',
+        });
+        final bad = await controller.signInWithPassword(
+          email: 'coach@altis.club',
+          password: 'wrong',
+        );
+        final badFailure = (bad as Err<ClubSessionContext>).failure;
+        expect(badFailure, isA<AuthorizationFailure>());
+        expect(badFailure.code, 'INVALID_CREDENTIALS');
+        expect(badFailure.message, 'Invalid login credentials');
+        expect(controller.currentState, isA<AuthFailureState>());
+        expect(repo.currentSession(), isNull);
+
+        // 3. Hydration failure clears session via signOut()
+        authStatus = 200;
+        authBody = jsonEncode({
+          'access_token': 'jwt-no-club',
+          'expires_in': 3600,
+          'user': {'id': 'u-coach', 'email': 'coach@altis.club'},
+        });
+        membershipsStatus = 200;
+        membershipsBody = '[]';
+        final noClub = await controller.signInWithPassword(
+          email: 'coach@altis.club',
+          password: 'ValidPassword!',
+        );
+        expect(noClub, isA<Err<ClubSessionContext>>());
+        expect(
+          (noClub as Err<ClubSessionContext>).failure.code,
+          'NO_ACTIVE_CLUB',
+        );
+        expect(controller.currentState, isA<AuthFailureState>());
+        expect(repo.currentSession(), isNull);
+
+        await controller.dispose();
+      },
+    );
   });
 }

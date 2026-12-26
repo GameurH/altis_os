@@ -576,6 +576,21 @@ class AltisLocalizationsEn extends AltisLocalizations {
   }
 
   @override
+  String get authSignInTitle => 'Sign In to ALTIS';
+
+  @override
+  String get authSignInAction => 'Sign In';
+
+  @override
+  String get authSignOutAction => 'Sign Out';
+
+  @override
+  String get authEmailLabel => 'Email';
+
+  @override
+  String get authPasswordLabel => 'Password';
+
+  @override
   String get programsEmpty =>
       'Create your first Program across Strength, HIIT, Skill, Mobility, or Hybrid tracks.';
 

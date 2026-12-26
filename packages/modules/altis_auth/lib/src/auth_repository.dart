@@ -8,6 +8,11 @@ import '../altis_auth.dart';
 abstract interface class AuthSessionRepository {
   AuthTokens? currentSession();
 
+  Future<Result<AuthTokens>> signInWithPassword({
+    required String email,
+    required String password,
+  });
+
   Future<Result<ClubSessionContext>> hydrateClubContext({
     required AuthTokens session,
     String? preferredClubId,
@@ -56,6 +61,119 @@ final class SupabaseAuthRepository implements AuthSessionRepository {
   @override
   Future<void> signOut() async {
     _session = null;
+  }
+
+  @override
+  Future<Result<AuthTokens>> signInWithPassword({
+    required String email,
+    required String password,
+  }) async {
+    final trimmedEmail = email.trim();
+    if (trimmedEmail.isEmpty || password.isEmpty) {
+      return const Err(
+        ValidationFailure(
+          'Email and password are required.',
+          code: 'INVALID_CREDENTIALS',
+        ),
+      );
+    }
+
+    final uri = Uri.parse('${config.authUri}/token?grant_type=password');
+    final HttpResponseData response;
+    try {
+      response = await _transport.send(
+        method: 'POST',
+        uri: uri,
+        headers: <String, String>{
+          'apikey': config.publishableKey,
+          'content-type': 'application/json',
+          'accept': 'application/json',
+        },
+        body: jsonEncode(<String, Object?>{
+          'email': trimmedEmail,
+          'password': password,
+        }),
+      );
+    } on Object catch (e) {
+      return Err(
+        SyncFailure(
+          'Unable to reach authentication service: $e',
+          code: 'NETWORK_ERROR',
+          isRetryable: true,
+        ),
+      );
+    }
+
+    if (response.statusCode == 200) {
+      try {
+        final decoded = _decodeObject(response.body);
+        final accessToken = decoded['access_token'];
+        if (accessToken is! String || accessToken.isEmpty) {
+          throw const FormatException(
+            'Missing or invalid String field "access_token"',
+          );
+        }
+        final userObj = decoded['user'];
+        if (userObj is! Map) {
+          throw const FormatException('Missing or invalid Map field "user"');
+        }
+        final userId = userObj['id'];
+        if (userId is! String || userId.isEmpty) {
+          throw const FormatException(
+            'Missing or invalid String field "user.id"',
+          );
+        }
+        final rawEmail = userObj['email'];
+        final userEmail = rawEmail is String && rawEmail.isNotEmpty
+            ? rawEmail
+            : trimmedEmail;
+
+        DateTime? expiresAt;
+        final expiresAtRaw = decoded['expires_at'];
+        final expiresInRaw = decoded['expires_in'];
+        if (expiresAtRaw is num) {
+          expiresAt = DateTime.fromMillisecondsSinceEpoch(
+            (expiresAtRaw * 1000).round(),
+            isUtc: true,
+          );
+        } else if (expiresInRaw is num) {
+          expiresAt = DateTime.now().toUtc().add(
+            Duration(seconds: expiresInRaw.round()),
+          );
+        }
+
+        final tokens = AuthTokens(
+          accessToken: accessToken,
+          userId: userId,
+          email: userEmail,
+          expiresAt: expiresAt,
+        );
+        _session = tokens;
+        return Ok(tokens);
+      } on FormatException catch (e) {
+        return Err(ValidationFailure(e.message, code: 'INVALID_AUTH_RESPONSE'));
+      }
+    }
+
+    if (response.statusCode == 400 ||
+        response.statusCode == 401 ||
+        response.statusCode == 403) {
+      return Err(
+        AuthorizationFailure(
+          _extractErrorMessage(response.body) ?? 'Invalid email or password.',
+          code: 'INVALID_CREDENTIALS',
+        ),
+      );
+    }
+
+    return Err(
+      SyncFailure(
+        _extractErrorMessage(response.body) ??
+            'Sign-in failed (${response.statusCode}).',
+        code: 'HTTP_${response.statusCode}',
+        isRetryable: response.statusCode >= 500 || response.statusCode == 429,
+      ),
+    );
   }
 
   @override
@@ -278,6 +396,10 @@ String? _extractErrorMessage(String body) {
   try {
     final decoded = jsonDecode(body);
     if (decoded is Map) {
+      final description = decoded['error_description'];
+      if (description is String && description.isNotEmpty) return description;
+      final msg = decoded['msg'];
+      if (msg is String && msg.isNotEmpty) return msg;
       final error = decoded['error'];
       if (error is String && error.isNotEmpty) return error;
       final message = decoded['message'];

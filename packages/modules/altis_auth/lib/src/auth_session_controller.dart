@@ -47,6 +47,46 @@ final class AuthSessionController {
   AuthSessionState get currentState => _currentState;
   Stream<AuthSessionState> get states => _controller.stream;
 
+  Future<Result<ClubSessionContext>> signInWithPassword({
+    required String email,
+    required String password,
+    String? preferredClubId,
+  }) async {
+    final trimmedEmail = email.trim();
+    if (trimmedEmail.isEmpty || password.isEmpty) {
+      const failure = ValidationFailure(
+        'Email and password are required.',
+        code: 'INVALID_CREDENTIALS',
+      );
+      return const Err(failure);
+    }
+
+    _emit(const AuthHydrating());
+    final authResult = await repository.signInWithPassword(
+      email: trimmedEmail,
+      password: password,
+    );
+    if (authResult case Err<AuthTokens>(:final failure)) {
+      _emit(AuthFailureState(failure));
+      return Err(failure);
+    }
+
+    final session = (authResult as Ok<AuthTokens>).value;
+    final hydrated = await repository.hydrateClubContext(
+      session: session,
+      preferredClubId: preferredClubId,
+    );
+    if (hydrated case Ok<ClubSessionContext>(:final value)) {
+      _emit(AuthAuthenticated(session: session, context: value));
+      return Ok(value);
+    }
+
+    final failure = (hydrated as Err<ClubSessionContext>).failure;
+    await repository.signOut();
+    _emit(AuthFailureState(failure));
+    return Err(failure);
+  }
+
   Future<Result<ClubSessionContext?>> hydrate({String? preferredClubId}) async {
     final session = repository.currentSession();
     if (session == null) {

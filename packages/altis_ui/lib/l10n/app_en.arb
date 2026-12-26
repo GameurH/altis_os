@@ -298,6 +298,11 @@
       }
     }
   },
+  "authSignInTitle": "Sign In to ALTIS",
+  "authSignInAction": "Sign In",
+  "authSignOutAction": "Sign Out",
+  "authEmailLabel": "Email",
+  "authPasswordLabel": "Password",
   "programsEmpty": "Create your first Program across Strength, HIIT, Skill, Mobility, or Hybrid tracks.",
   "filterAll": "All"
 }
