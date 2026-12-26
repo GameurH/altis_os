@@ -12,6 +12,7 @@ code_refs:
   - packages/modules/altis_session/lib/altis_session.dart
   - supabase/migrations/20261226000003_sync_push_batch_rpc.sql
   - supabase/migrations/20261226000004_rls_and_tenancy_hardening.sql
+  - supabase/migrations/20261226000005_publish_program_week_rpc.sql
 related:
   - docs/adrs/002-offline-first-supabase-sync.md
   - docs/architecture/Tenancy and RLS Model.md
@@ -27,7 +28,7 @@ ALTIS implements a deterministic 3-stage offline-first loop:
    - `set_logs` deduplicate via `ON CONFLICT (idempotency_key)` using `client_updated_at` LWW guard.
    - `workout_sessions` enforce monotonic status transitions (`completed`/`abandoned` never revert to `in_progress`).
    - `athlete_benchmarks` upsert by `id` guarded by `measured_at >= existing.measured_at` and caller ownership RLS.
-3. **Watermark Delta Pull & Retry Policy:** After push acknowledgment, clients pull rows incrementally scoped to their club and assigned groups (`updated_at > last_pulled_at` for mutable tables, `completed_at` / `measured_at` cursors for `set_logs` / `athlete_benchmarks`). Transient transport errors back off exponentially (2s → 60s cap); permanent 4xx rejections quarantine into a dead-letter store so subsequent sets continue syncing.
+3. **Watermark Delta Pull & Retry Policy:** After push acknowledgment, clients pull rows incrementally scoped to their club and assigned groups (`updated_at > last_pulled_at` for mutable tables, `completed_at` / `measured_at` cursors for `set_logs` / `athlete_benchmarks`). `workout_templates` pulls use `WatermarkDeltaPuller.hydratedWorkoutSelect` to cache nested `workout_blocks`, `block_items`, and parent week/program metadata (normalizing `category` for offline `requiresNonMedicalBoundary` resolution via `AltisLocalDatabase.getCachedWorkoutTemplates`). Transient transport errors back off exponentially (2s → 60s cap); permanent 4xx rejections quarantine into a dead-letter store so subsequent sets continue syncing.
 
 ## Rules
 - Never call Supabase directly from active workout-runner tap handlers; always write through `OutboxStore`.

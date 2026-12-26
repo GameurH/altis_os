@@ -889,4 +889,135 @@ void main() {
       },
     );
   });
+
+  group('SupabaseProgramPublishGateway', () {
+    test('parses 200 OK publish response and deduplicates group_ids', () async {
+      final transport = _FakeHttpTransport((req) {
+        expect(req.method, 'POST');
+        expect(req.uri.path, '/functions/v1/publish-program-week');
+        final body = jsonDecode(req.body!) as Map<String, Object?>;
+        expect(body['group_ids'], <String>[_groupA, _groupB]);
+        expect(body['expected_version'], 1);
+        expect(body['acknowledge_non_medical'], isTrue);
+        return HttpResponseData(
+          statusCode: 200,
+          body: jsonEncode(<String, Object?>{
+            'program_id': _programId,
+            'program_week_id': _weekId,
+            'club_id': _clubId,
+            'status': 'published',
+            'version': 2,
+            'requires_non_medical_ack': true,
+            'published_template_count': 5,
+            'assigned_group_ids': <String>[_groupA, _groupB],
+            'published_at': '2026-12-26T18:00:00Z',
+          }),
+        );
+      });
+
+      final gateway = SupabaseProgramPublishGateway(
+        config: _testConfig(),
+        transport: transport,
+      );
+      final res = await gateway.publishProgramWeek(
+        accessToken: 'jwt-head',
+        clubId: _clubId,
+        programId: _programId,
+        programWeekId: _weekId,
+        expectedVersion: 1,
+        groupIds: const <String>[_groupA, _groupA, _groupB],
+        startsOn: '2026-12-26',
+        acknowledgeNonMedical: true,
+      );
+
+      expect(res, isA<Ok<PublishWeekResult>>());
+      final result = (res as Ok<PublishWeekResult>).value;
+      expect(result.status, ProgramStatus.published);
+      expect(result.version, 2);
+      expect(result.requiresNonMedicalAck, isTrue);
+      expect(result.publishedTemplateCount, 5);
+      expect(result.assignedGroupIds, <String>[_groupA, _groupB]);
+    });
+
+    test(
+      'maps 409 conflict, 422 ack required, 403 forbidden & validates inputs',
+      () async {
+        for (final entry in <(int, String, Type)>[
+          (409, 'VERSION_CONFLICT', ConflictFailure),
+          (422, 'NON_MEDICAL_ACK_REQUIRED', ValidationFailure),
+          (403, 'FORBIDDEN', AuthorizationFailure),
+        ]) {
+          final gateway = SupabaseProgramPublishGateway(
+            config: _testConfig(),
+            transport: _FakeHttpTransport(
+              (_) => HttpResponseData(
+                statusCode: entry.$1,
+                body: jsonEncode(<String, Object?>{
+                  'error': 'publish error',
+                  'code': entry.$2,
+                }),
+              ),
+            ),
+          );
+          final res = await gateway.publishProgramWeek(
+            accessToken: 'jwt-head',
+            clubId: _clubId,
+            programId: _programId,
+            programWeekId: _weekId,
+            expectedVersion: 1,
+            groupIds: const <String>[_groupA],
+            startsOn: '2026-12-26',
+          );
+          expect(res, isA<Err<PublishWeekResult>>());
+          final failure = (res as Err<PublishWeekResult>).failure;
+          expect(failure.runtimeType, entry.$3);
+          expect(failure.code, entry.$2);
+        }
+
+        final noNetworkGateway = SupabaseProgramPublishGateway(
+          config: _testConfig(),
+          transport: _FakeHttpTransport(
+            (_) => fail('Must validate client-side before network call'),
+          ),
+        );
+        expect(
+          await noNetworkGateway.publishProgramWeek(
+            accessToken: '  ',
+            clubId: _clubId,
+            programId: _programId,
+            programWeekId: _weekId,
+            expectedVersion: 1,
+            groupIds: const <String>[_groupA],
+            startsOn: '2026-12-26',
+          ),
+          isA<Err<PublishWeekResult>>(),
+        );
+        expect(
+          await noNetworkGateway.publishProgramWeek(
+            accessToken: 'jwt-head',
+            clubId: _clubId,
+            programId: _programId,
+            programWeekId: _weekId,
+            expectedVersion: 1,
+            groupIds: const <String>[],
+            startsOn: '2026-12-26',
+          ),
+          isA<Err<PublishWeekResult>>(),
+        );
+        expect(
+          await noNetworkGateway.publishProgramWeek(
+            accessToken: 'jwt-head',
+            clubId: _clubId,
+            programId: _programId,
+            programWeekId: _weekId,
+            expectedVersion: 1,
+            groupIds: const <String>[_groupA],
+            startsOn: '2026-12-26',
+            endsOn: '2026-12-20',
+          ),
+          isA<Err<PublishWeekResult>>(),
+        );
+      },
+    );
+  });
 }

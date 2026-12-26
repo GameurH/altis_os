@@ -1,6 +1,6 @@
 -- pgTAP RLS Multi-Tenant Isolation, Role Matrix & Sync Idempotency Suite (M01 DATA-1 / DATA-2)
 begin;
-select plan(44);
+select plan(53);
 
 -- ---------------------------------------------------------------------------
 -- A. Structural Security & Advisors Invariants (Tests 1..7)
@@ -738,6 +738,206 @@ select is(
   ),
   '0|0|athlete',
   '44. Demoted Coach A with stale group_role=coach retains only athlete privileges'
+);
+
+-- ---------------------------------------------------------------------------
+-- K. Atomic publish_program_week RPC, Optimistic Concurrency & Non-Medical Boundary (Tests 45..53)
+-- ---------------------------------------------------------------------------
+reset role;
+
+-- 45. publish_program_week runs as SECURITY INVOKER with empty search_path
+select ok(
+  exists (
+    select 1
+    from pg_proc p
+    join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public'
+      and p.proname = 'publish_program_week'
+      and p.prosecdef = false
+      and exists (
+        select 1
+        from unnest(coalesce(p.proconfig, '{}')) cfg
+        where cfg in ('search_path=', 'search_path=""')
+      )
+  ),
+  '45. public.publish_program_week must be SECURITY INVOKER with SET search_path = empty'
+);
+
+-- 46. Group Coach A cannot publish program week
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000001-0000-7000-8000-000000000003","role":"authenticated"}', true);
+
+select throws_ok(
+  $$
+    select public.publish_program_week(
+      'aaaaaaa1-aaaa-7aaa-8aaa-aaaaaaaaaaa1'::uuid,
+      'aaaaaaa1-1000-7aaa-8aaa-000000000003'::uuid,
+      'aaaaaaa1-2000-7aaa-8aaa-000000000003'::uuid,
+      1,
+      array['aaaaaaa1-0000-7aaa-8aaa-000000000001'::uuid]
+    )
+  $$,
+  '42501',
+  null,
+  '46. Group Coach A is forbidden from calling publish_program_week'
+);
+
+-- 47. Athlete A1 cannot publish program week
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-7111-8111-111111111111","role":"authenticated"}', true);
+
+select throws_ok(
+  $$
+    select public.publish_program_week(
+      'aaaaaaa1-aaaa-7aaa-8aaa-aaaaaaaaaaa1'::uuid,
+      'aaaaaaa1-1000-7aaa-8aaa-000000000003'::uuid,
+      'aaaaaaa1-2000-7aaa-8aaa-000000000003'::uuid,
+      1,
+      array['aaaaaaa1-0000-7aaa-8aaa-000000000001'::uuid]
+    )
+  $$,
+  '42501',
+  null,
+  '47. Athlete A1 is forbidden from calling publish_program_week'
+);
+
+-- 48. Head Coach A cannot publish to Club B training group
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000001-0000-7000-8000-000000000002","role":"authenticated"}', true);
+
+select throws_ok(
+  $$
+    select public.publish_program_week(
+      'aaaaaaa1-aaaa-7aaa-8aaa-aaaaaaaaaaa1'::uuid,
+      'aaaaaaa1-1000-7aaa-8aaa-000000000003'::uuid,
+      'aaaaaaa1-2000-7aaa-8aaa-000000000003'::uuid,
+      1,
+      array['bbbbbbb2-0000-7bbb-8bbb-000000000001'::uuid]
+    )
+  $$,
+  '22023',
+  null,
+  '48. Head Coach A cannot publish a program week to a Club B group'
+);
+
+-- Add a mobility_flow block + hold_breath item to WT A Draft (Prog A Draft has requires_non_medical_ack = false)
+insert into public.workout_blocks (id, club_id, workout_template_id, position, block_type, title)
+values (
+  'aaaaaaa1-4000-7aaa-8aaa-000000000099',
+  'aaaaaaa1-aaaa-7aaa-8aaa-aaaaaaaaaaa1',
+  'aaaaaaa1-3000-7aaa-8aaa-000000000003',
+  1,
+  'mobility_flow',
+  'Recovery Flow'
+);
+
+insert into public.block_items (id, club_id, workout_block_id, exercise_id, position, prescription_type, prescription)
+values (
+  'aaaaaaa1-5000-7aaa-8aaa-000000000099',
+  'aaaaaaa1-aaaa-7aaa-8aaa-aaaaaaaaaaa1',
+  'aaaaaaa1-4000-7aaa-8aaa-000000000099',
+  'eeeeeee0-0000-7000-8000-000000000001',
+  0,
+  'hold_breath',
+  '{"schema_v":1,"sets":2,"hold_sec":60,"unilateral":true,"breath_cadence":"4-2-6"}'::jsonb
+);
+
+-- 49. Publishing mobility_flow / hold_breath without non-medical ack is rejected (22023)
+select throws_ok(
+  $$
+    select public.publish_program_week(
+      'aaaaaaa1-aaaa-7aaa-8aaa-aaaaaaaaaaa1'::uuid,
+      'aaaaaaa1-1000-7aaa-8aaa-000000000003'::uuid,
+      'aaaaaaa1-2000-7aaa-8aaa-000000000003'::uuid,
+      1,
+      array['aaaaaaa1-0000-7aaa-8aaa-000000000001'::uuid, 'aaaaaaa1-0000-7aaa-8aaa-000000000002'::uuid],
+      current_date,
+      null,
+      0,
+      false
+    )
+  $$,
+  '22023',
+  null,
+  '49. Publishing mobility/recovery block without non-medical ack is rejected'
+);
+
+-- 50. Publishing with expected_version=1 & non-medical ack succeeds atomically
+-- Execute RPC in its own statement so follow-up SELECT observes committed DML snapshot (MVCC).
+create temp table _test50_publish_result as
+select public.publish_program_week(
+  'aaaaaaa1-aaaa-7aaa-8aaa-aaaaaaaaaaa1'::uuid,
+  'aaaaaaa1-1000-7aaa-8aaa-000000000003'::uuid,
+  'aaaaaaa1-2000-7aaa-8aaa-000000000003'::uuid,
+  1,
+  array['aaaaaaa1-0000-7aaa-8aaa-000000000001'::uuid, 'aaaaaaa1-0000-7aaa-8aaa-000000000002'::uuid],
+  current_date,
+  null,
+  0,
+  true
+) as res;
+
+select is(
+  concat_ws('|',
+    (select res->>'status' from _test50_publish_result),
+    (select res->>'version' from _test50_publish_result),
+    (select res->>'requires_non_medical_ack' from _test50_publish_result),
+    (select res->>'published_template_count' from _test50_publish_result),
+    (select jsonb_array_length(res->'assigned_group_ids')::text from _test50_publish_result),
+    (select version::text from public.workout_templates where id = 'aaaaaaa1-3000-7aaa-8aaa-000000000003'),
+    (select count(*)::text from public.program_assignments where program_id = 'aaaaaaa1-1000-7aaa-8aaa-000000000003')
+  ),
+  'published|2|true|1|2|2|2',
+  '50. Atomic publish updates program, template versions, ack flag, and 2 assignments'
+);
+
+drop table _test50_publish_result;
+
+-- 51. Replaying publish with stale expected_version=1 throws SQLSTATE 40001
+select throws_ok(
+  $$
+    select public.publish_program_week(
+      'aaaaaaa1-aaaa-7aaa-8aaa-aaaaaaaaaaa1'::uuid,
+      'aaaaaaa1-1000-7aaa-8aaa-000000000003'::uuid,
+      'aaaaaaa1-2000-7aaa-8aaa-000000000003'::uuid,
+      1,
+      array['aaaaaaa1-0000-7aaa-8aaa-000000000001'::uuid],
+      current_date,
+      null,
+      0,
+      true
+    )
+  $$,
+  '40001',
+  null,
+  '51. Stale optimistic version publish raises serialization conflict 40001'
+);
+
+-- 52. Newly published program is visible to Athlete A1
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-7111-8111-111111111111","role":"authenticated"}', true);
+
+select is(
+  concat_ws('|',
+    (select count(*)::text from public.programs where id = 'aaaaaaa1-1000-7aaa-8aaa-000000000003'),
+    (select count(*)::text from public.workout_templates where id = 'aaaaaaa1-3000-7aaa-8aaa-000000000003')
+  ),
+  '1|1',
+  '52. Athlete A1 now reads newly published Prog A Draft and WT A Draft'
+);
+
+-- 53. Athlete B1 still reads 0 Club A programs after publish
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"22222222-2222-7222-8222-222222222222","role":"authenticated"}', true);
+
+select is(
+  (select count(*)::text from public.programs where club_id = 'aaaaaaa1-aaaa-7aaa-8aaa-aaaaaaaaaaa1'),
+  '0',
+  '53. Athlete B1 still reads 0 Club A programs after publish'
 );
 
 select * from finish();

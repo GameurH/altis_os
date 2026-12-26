@@ -106,7 +106,7 @@ final class SupabaseSyncTransport implements SyncTransport {
   }
 }
 
-/// Incremental watermark delta puller caching published workouts, exercises,
+/// Incremental watermark delta puller caching published hydrated workouts, exercises,
 /// and athlete benchmarks into [AltisLocalDatabase].
 final class WatermarkDeltaPuller {
   WatermarkDeltaPuller({
@@ -115,6 +115,13 @@ final class WatermarkDeltaPuller {
     required this.accessTokenProvider,
     SupabaseHttpTransport? transport,
   }) : _transport = transport ?? DartIoSupabaseHttpTransport();
+
+  /// PostgREST relational select pulling workout templates together with nested
+  /// `workout_blocks`, `block_items`, and parent week/program metadata for offline execution.
+  static const String hydratedWorkoutSelect =
+      '*,workout_blocks(*,block_items(*)),'
+      'program_weeks(id,program_id,week_number,phase_label,deload_factor,'
+      'programs(id,category,title,status,requires_non_medical_ack,version))';
 
   final AltisLocalDatabase database;
   final SupabaseEnvConfig config;
@@ -147,9 +154,10 @@ final class WatermarkDeltaPuller {
       tableName: 'workout_templates',
       clubId: clubId,
       cursorColumn: 'updated_at',
+      selectClause: hydratedWorkoutSelect,
       extraFilter: 'club_id=eq.${Uri.encodeQueryComponent(clubId)}',
       headers: headers,
-      onRow: database.upsertCachedWorkout,
+      onRow: (row) => database.upsertCachedWorkout(_normalizeWorkoutRow(row)),
     );
     if (workoutRes case Err<int>(:final failure)) return Err<int>(failure);
     pulledCount += (workoutRes as Ok<int>).value;
@@ -168,6 +176,7 @@ final class WatermarkDeltaPuller {
 
     final benchmarkRes = await _pullTable(
       tableName: 'athlete_benchmarks',
+      watermarkKey: 'athlete_benchmarks:$athleteId',
       clubId: clubId,
       cursorColumn: 'measured_at',
       extraFilter:
@@ -182,6 +191,23 @@ final class WatermarkDeltaPuller {
     return Ok<int>(pulledCount);
   }
 
+  /// Promotes nested `program_weeks.programs.category` to top-level `category`
+  /// so `WorkoutTemplate.fromJson` resolves `requiresNonMedicalBoundary` offline.
+  static Map<String, Object?> _normalizeWorkoutRow(Map<String, Object?> row) {
+    if (row['category'] != null) return row;
+    final week = row['program_weeks'];
+    if (week is Map) {
+      final program = week['programs'];
+      if (program is Map) {
+        final category = program['category'];
+        if (category is String && category.isNotEmpty) {
+          return <String, Object?>{...row, 'category': category};
+        }
+      }
+    }
+    return row;
+  }
+
   Future<Result<int>> _pullTable({
     required String tableName,
     required String clubId,
@@ -189,10 +215,16 @@ final class WatermarkDeltaPuller {
     required String extraFilter,
     required Map<String, String> headers,
     required Future<void> Function(Map<String, Object?> row) onRow,
+    String selectClause = '*',
+    String? watermarkKey,
   }) async {
-    final lastWatermark = await database.getWatermark(tableName, clubId);
+    final resolvedWatermarkKey = watermarkKey ?? tableName;
+    final lastWatermark = await database.getWatermark(
+      resolvedWatermarkKey,
+      clubId,
+    );
     final queryParts = <String>[
-      'select=*',
+      'select=$selectClause',
       extraFilter,
       if (lastWatermark != null)
         '$cursorColumn=gt.${Uri.encodeQueryComponent(lastWatermark.toUtc().toIso8601String())}',
@@ -242,7 +274,7 @@ final class WatermarkDeltaPuller {
           }
         }
         if (maxCursor != null && decoded.isNotEmpty) {
-          await database.setWatermark(tableName, clubId, maxCursor!);
+          await database.setWatermark(resolvedWatermarkKey, clubId, maxCursor!);
         }
       });
 
