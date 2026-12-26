@@ -1,0 +1,98 @@
+name: ALTIS CI Verification Gate
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docs_and_plans:
+    name: Docs, Plans & Monorepo Boundaries
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run check_docs (templates, code_refs, WIP caps, HANDOFF < 8KB)
+        run: python3 scripts/check_docs.py
+
+      - name: Run package & symlink boundary gate
+        run: bash scripts/check_boundaries.sh
+
+      - name: Verify boundary gate rejects Flutter import in altis_core
+        run: |
+          set -euo pipefail
+          trap 'rm -f packages/altis_core/lib/_ci_boundary_probe.dart' EXIT
+          echo "import 'package:flutter/widgets.dart';" > packages/altis_core/lib/_ci_boundary_probe.dart
+          if bash scripts/check_boundaries.sh >/dev/null 2>&1; then
+            echo "ERROR: check_boundaries.sh failed to reject Flutter import in altis_core" >&2
+            exit 1
+          fi
+          echo "OK: Boundary gate rejected forbidden Flutter import in altis_core."
+
+  flutter_and_dart:
+    name: Flutter & Dart Workspace Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Activate Melos 8 & bootstrap workspace
+        run: |
+          dart pub global activate melos
+          echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
+          "$HOME/.pub-cache/bin/melos" bootstrap
+
+      - name: Run single verification gate (melos run check)
+        run: melos run check
+
+      - name: Run docs & plan gate (melos run check_docs)
+        run: melos run check_docs
+
+      - name: Enforce altis_core >=90% line coverage
+        run: melos run coverage:core
+
+  supabase_db:
+    name: Supabase Postgres Migrations, pgTAP & Advisors
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Start local Supabase stack
+        run: supabase start
+
+      - name: Reset database, apply migrations & seed hybrid club
+        run: supabase db reset --local
+
+      - name: Run pgTAP RLS multi-tenant isolation tests
+        run: supabase test db
+
+      - name: Run Supabase DB advisors (security & performance)
+        run: supabase db advisors --local || echo "::warning::Review Supabase DB advisors output in DATA-1/DATA-2"
