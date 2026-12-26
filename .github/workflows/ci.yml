@@ -82,8 +82,10 @@ jobs:
 
       - name: Set up Supabase CLI
         uses: supabase/setup-cli@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          version: latest
+          version: 3.8.0
 
       - name: Start local Supabase stack
         run: supabase start

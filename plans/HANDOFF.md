@@ -16,7 +16,7 @@
 ## Recently Completed
 - **`CORE-1`** (`done`, `PR #1` merged `5ef44c9`, archived `plans/archive/2026-12/CORE-1.md`) — Pure-Dart polymorphic engine, entities (`toRowJson`), `ScalingResolver`, 97.4% coverage, `adversarial-review` PASS.
 - **`OPS-1`** (`done`, `PR #2` merged `e033698`, archived `plans/archive/2026-12/OPS-1.md`) — Melos 8 workspace, boundary/coverage/doc gates, `.githooks/pre-commit`, and `.github/workflows/ci.yml`.
-- **`DATA-1` & `DATA-2`** (`done`, branch `feat/data-1-2-rls-hardening`, archived `plans/archive/2026-12/DATA-{1,2}.md`) — Forward-only migration `20261226000004_rls_and_tenancy_hardening.sql`, 44 pgTAP assertions, strict 0-ERROR/WARN/WARNING advisors CI gate (reminded: pending live CI green on PR #3).
+- **`DATA-1` & `DATA-2`** (`done`, branch `feat/data-1-2-rls-hardening`, archived `plans/archive/2026-12/DATA-{1,2}.md`) — Forward-only migration `20261226000004_rls_and_tenancy_hardening.sql`, 44 pgTAP assertions, strict 0-ERROR/WARN/WARNING advisors CI gate (Supabase CLI pinned `3.8.0`).
 
 ## Next Ready Queue (`next`)
 - `UI-1` (rank `170`, needs `OPS-1`) — Expand `altis_ui` timer faces, set rows, and widget/golden baseline
@@ -26,8 +26,8 @@
 - Local `melos run check` → PASS (0 format, boundaries OK, `dart analyze --fatal-infos` 0 issues, 21/21 tests)
 - Local `melos run check_docs` → PASS (`HANDOFF.md` <8 KB, WIP caps 1/2 milestones & 2/3 tasks)
 - Local `melos run coverage:core` → PASS (**97.4%**)
-- Live GitHub Actions `supabase_db` job (44 pgTAP + strict advisors gate) → pending PR #3 push.
+- Live CI `supabase_db` (`PR #3`) → migrations + `seed.sql` applied on PG15, **44/44 pgTAP** passed, `supabase db advisors --local` reported `No issues found` (run `51981965870`); re-verifying full 3/3 green after pinning CLI `3.8.0`.
 
 ## Exact Next Step
-1. Review and merge `feat/data-1-2-rls-hardening` PR #3 once all 3 GitHub Actions CI jobs pass (including 44 pgTAP assertions and strict 0-ERROR/WARN `supabase db advisors --local`).
+1. Merge `feat/data-1-2-rls-hardening` PR #3 into `main` once CI is 3/3 green.
 2. Start **`SYNC-1`** (Drift/SQLite local cache & `sync_push_batch` adapter) or **`AUTH-1`** (invite Edge Functions & Supabase Auth session context).
