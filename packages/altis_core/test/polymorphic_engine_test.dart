@@ -782,14 +782,16 @@ void main() {
             ),
           ],
         );
-        expect(scaledToHold.requiresNonMedicalBoundary, isFalse);
+        expect(scaledToHold.requiresNonMedicalBoundary, isTrue);
 
         final rxResolved = ScalingResolver.resolveTemplate(
           template: scaledToHold,
           tier: ScalingTier.rx,
           unit: WeightUnit.kg,
         );
-        expect(rxResolved.requiresNonMedicalBoundary, isFalse);
+        // Template-level non-medical boundary propagates conservatively whenever
+        // any scaling variant switches to hold_breath (matching publish RPC guard).
+        expect(rxResolved.requiresNonMedicalBoundary, isTrue);
 
         final foundationsResolved = ScalingResolver.resolveTemplate(
           template: scaledToHold,

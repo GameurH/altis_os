@@ -105,6 +105,7 @@ final class ProgramBuilderController {
   Future<Result<ProgramBuilderState>> openProgram(
     String programId, {
     int? weekNumber,
+    String? weekId,
   }) async {
     final session = _requireSession();
     if (session case Err<(ClubSessionContext, String)>(:final failure)) {
@@ -164,12 +165,25 @@ final class ProgramBuilderController {
 
     ProgramWeekAggregate? aggregate;
     if (weeks.isNotEmpty) {
-      final selectedWeek = weekNumber == null
-          ? weeks.first
-          : weeks.firstWhere(
-              (w) => w.weekNumber == weekNumber,
-              orElse: () => weeks.first,
-            );
+      ProgramWeek selectedWeek;
+      if (weekId != null) {
+        selectedWeek = weeks.firstWhere(
+          (w) => w.id == weekId,
+          orElse: () => weekNumber == null
+              ? weeks.first
+              : weeks.firstWhere(
+                  (w) => w.weekNumber == weekNumber,
+                  orElse: () => weeks.first,
+                ),
+        );
+      } else if (weekNumber != null) {
+        selectedWeek = weeks.firstWhere(
+          (w) => w.weekNumber == weekNumber,
+          orElse: () => weeks.first,
+        );
+      } else {
+        selectedWeek = weeks.first;
+      }
       final templatesRes = await repository.listWeekTemplates(
         accessToken: token,
         clubId: ctx.clubId,
@@ -669,7 +683,11 @@ final class ProgramBuilderController {
     final triggersNonMedical =
         hydratedBlock.blockType == BlockType.mobilityFlow ||
         hydratedBlock.items.any(
-          (i) => i.prescriptionType == PrescriptionType.holdBreath,
+          (i) =>
+              i.prescriptionType == PrescriptionType.holdBreath ||
+              i.scalingVariants.values.any(
+                (v) => v.prescriptionType == PrescriptionType.holdBreath,
+              ),
         );
     if (triggersNonMedical) {
       await _maybeUpgradeNonMedicalAck(ctx, token, program);
@@ -828,7 +846,10 @@ final class ProgramBuilderController {
     final saved = (res as Ok<BlockItem>).value;
     _putItemInState(saved);
 
-    if (saved.prescriptionType == PrescriptionType.holdBreath) {
+    if (saved.prescriptionType == PrescriptionType.holdBreath ||
+        saved.scalingVariants.values.any(
+          (v) => v.prescriptionType == PrescriptionType.holdBreath,
+        )) {
       await _maybeUpgradeNonMedicalAck(ctx, token, program);
     }
     return Ok<BlockItem>(saved);

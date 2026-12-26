@@ -362,7 +362,11 @@ final class WorkoutTemplate {
         (b) =>
             b.blockType == BlockType.mobilityFlow ||
             b.items.any(
-              (i) => i.prescriptionType == PrescriptionType.holdBreath,
+              (i) =>
+                  i.prescriptionType == PrescriptionType.holdBreath ||
+                  i.scalingVariants.values.any(
+                    (v) => v.prescriptionType == PrescriptionType.holdBreath,
+                  ),
             ),
       );
 

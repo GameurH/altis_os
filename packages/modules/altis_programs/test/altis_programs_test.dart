@@ -888,6 +888,123 @@ void main() {
         );
       },
     );
+
+    test(
+      'openProgram selects requested weekId & scaled hold_breath upgrades non-medical ack',
+      () async {
+        const headCoach = ClubSessionContext(
+          userId: _coachId,
+          clubId: _clubId,
+          role: ClubRole.headCoach,
+          assignedGroupIds: <String>{},
+        );
+        var ackPatched = false;
+        final transport = _FakeHttpTransport((req) {
+          final path = req.uri.path;
+          if (req.method == 'GET' && path.endsWith('/programs')) {
+            return HttpResponseData(
+              statusCode: 200,
+              body: jsonEncode(<Object?>[
+                _programRow(
+                  id: _programId,
+                  status: 'draft',
+                  requiresAck: false,
+                ),
+              ]),
+            );
+          }
+          if (req.method == 'GET' && path.endsWith('/program_assignments')) {
+            return const HttpResponseData(statusCode: 200, body: '[]');
+          }
+          if (req.method == 'GET' && path.endsWith('/program_weeks')) {
+            return HttpResponseData(
+              statusCode: 200,
+              body: jsonEncode(<Object?>[
+                _weekRow(id: 'wk-1', weekNumber: 1),
+                _weekRow(id: 'wk-2', weekNumber: 2),
+              ]),
+            );
+          }
+          if (req.method == 'GET' && path.endsWith('/workout_templates')) {
+            return HttpResponseData(
+              statusCode: 200,
+              body: jsonEncode(<Object?>[
+                _templateRow(id: 'tpl-w2', dayOfWeek: 1, title: 'Week 2 Day 1'),
+              ]),
+            );
+          }
+          if (req.method == 'POST' && path.endsWith('/workout_blocks')) {
+            return HttpResponseData(
+              statusCode: 201,
+              body: jsonEncode(<Object?>[jsonDecode(req.body!)]),
+            );
+          }
+          if (req.method == 'POST' && path.endsWith('/block_items')) {
+            return HttpResponseData(
+              statusCode: 201,
+              body: jsonEncode(<Object?>[jsonDecode(req.body!)]),
+            );
+          }
+          if (req.method == 'PATCH' && path.endsWith('/programs')) {
+            final body = jsonDecode(req.body!) as Map<String, Object?>;
+            if (body['requires_non_medical_ack'] == true) {
+              ackPatched = true;
+            }
+            return HttpResponseData(
+              statusCode: 200,
+              body: jsonEncode(<Object?>[
+                _programRow(
+                  id: _programId,
+                  status: 'draft',
+                  requiresAck: true,
+                  version: 2,
+                ),
+              ]),
+            );
+          }
+          return const HttpResponseData(statusCode: 404, body: '{}');
+        });
+
+        final controller = ProgramBuilderController(
+          repository: SupabaseProgramAuthoringRepository(
+            config: _testConfig(),
+            transport: transport,
+          ),
+          sessionContextProvider: () => headCoach,
+          accessTokenProvider: () => 'jwt',
+        );
+        addTearDown(controller.dispose);
+
+        final opened = await controller.openProgram(_programId, weekId: 'wk-2');
+        expect(opened, isA<Ok<ProgramBuilderState>>());
+        expect(controller.currentState.activeWeek?.week.id, 'wk-2');
+
+        final savedBlock = await controller.saveBlock(
+          ProgramBlockPreset.strengthStraightSets(
+            clubId: _clubId,
+            workoutTemplateId: 'tpl-w2',
+            position: 0,
+            exerciseId: _exSquat,
+            scalingVariants: const <ScalingTier, TierScalingOverride>{
+              ScalingTier.foundations: TierScalingOverride(
+                prescriptionType: PrescriptionType.holdBreath,
+                prescriptionPatch: <String, Object?>{
+                  'sets': 2,
+                  'hold_sec': 45,
+                  'unilateral': true,
+                },
+              ),
+            },
+          ),
+        );
+        expect(savedBlock, isA<Ok<WorkoutBlock>>());
+        expect(ackPatched, isTrue);
+        expect(
+          controller.currentState.activeProgram?.requiresNonMedicalAck,
+          isTrue,
+        );
+      },
+    );
   });
 
   group('SupabaseProgramPublishGateway', () {
