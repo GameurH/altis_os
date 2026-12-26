@@ -1,0 +1,7 @@
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-dir: lib/l10n/generated
+output-localization-file: altis_localizations.dart
+output-class: AltisLocalizations
+nullable-getter: true
+format: true

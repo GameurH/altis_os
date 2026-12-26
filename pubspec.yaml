@@ -42,6 +42,10 @@ melos:
       description: Enforce pure-Dart altis_core and altis_ui dependency boundaries.
       run: bash scripts/check_boundaries.sh
 
+    l10n:
+      description: Regenerate typed Flutter localizations for altis_ui from ARB catalogs.
+      run: cd packages/altis_ui && flutter gen-l10n
+
     check_docs:
       description: Validate docs/ template, code_refs, 300-line cap, plans/ WIP caps, and HANDOFF.md size.
       run: python3 scripts/check_docs.py

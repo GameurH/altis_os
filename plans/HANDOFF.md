@@ -16,18 +16,18 @@
 ## Recently Completed
 - **`CORE-1`** (`done`, `PR #1` merged `5ef44c9`, archived `plans/archive/2026-12/CORE-1.md`) — Pure-Dart polymorphic engine, entities (`toRowJson`), `ScalingResolver`, 97.4% coverage, `adversarial-review` PASS.
 - **`OPS-1`** (`done`, `PR #2` merged `e033698`, archived `plans/archive/2026-12/OPS-1.md`) — Melos 8 workspace, boundary/coverage/doc gates, `.githooks/pre-commit`, and `.github/workflows/ci.yml`.
-- **`DATA-1` & `DATA-2`** (`done`, branch `feat/data-1-2-rls-hardening`, archived `plans/archive/2026-12/DATA-{1,2}.md`) — Forward-only migration `20261226000004_rls_and_tenancy_hardening.sql`, 44 pgTAP assertions, strict 0-ERROR/WARN/WARNING advisors CI gate (Supabase CLI pinned `3.8.0`).
+- **`DATA-1` & `DATA-2`** (`done`, `PR #3` merged `11b564b`, archived `plans/archive/2026-12/DATA-{1,2}.md`) — Forward-only migration `20261226000004_rls_and_tenancy_hardening.sql`, 44 pgTAP assertions, strict 0-ERROR/WARN/WARNING advisors CI gate (Supabase CLI pinned `3.8.0`).
+- **`UI-1`** (`done`, branch `feat/ui-1-design-system-and-l10n`, archived `plans/archive/2026-12/UI-1.md`) — Finalized `AltisTokens`/`AltisTheme` (WCAG AA >=4.5:1, tabular numerals), added `AltisTierPill` & `AltisActionButton` (>=48dp/56dp), wired `flutter gen-l10n` (`AltisLocalizations`) into `altis_ui`, `altis_athlete`, and `altis_coach`, 7/7 widget/contrast/l10n tests.
 
 ## Next Ready Queue (`next`)
-- `UI-1` (rank `170`, needs `OPS-1`) — Expand `altis_ui` timer faces, set rows, and widget/golden baseline
 - `OPS-2` (rank `180`, needs `DATA-2`, `SYNC-1`, `AUTH-1`) — Seed multi-group club & end-to-end offline-to-Supabase smoke test
 
-## Last Verified Gate (`2026-12-26`, branch `feat/data-1-2-rls-hardening`)
-- Local `melos run check` → PASS (0 format, boundaries OK, `dart analyze --fatal-infos` 0 issues, 21/21 tests)
+## Last Verified Gate (`2026-12-26`, branch `feat/ui-1-design-system-and-l10n`)
+- Local `melos run check` → PASS (37 files formatted, 0 changed, boundaries OK, `dart analyze --fatal-infos` 0 issues, 26/26 tests: `altis_core` 14/14, `altis_auth` 2/2, `altis_sync` 1/1, `altis_ui` 7/7, `altis_athlete` 1/1, `altis_coach` 1/1)
 - Local `melos run check_docs` → PASS (`HANDOFF.md` <8 KB, WIP caps 1/2 milestones & 2/3 tasks)
-- Local `melos run coverage:core` → PASS (**97.4%**)
-- Live CI `supabase_db` (`PR #3`) → migrations + `seed.sql` applied on PG15, **44/44 pgTAP** passed, `supabase db advisors --local` reported `No issues found` (run `51981965870`); re-verifying full 3/3 green after pinning CLI `3.8.0`.
+- Local `melos run coverage:core` → PASS (**97.4%**, `828/850` lines)
+- Live CI `supabase_db` (`PR #3` / `main` `11b564b`) → 3/3 green, **44/44 pgTAP** passed, 0 ERROR/WARN advisors.
 
 ## Exact Next Step
-1. Merge `feat/data-1-2-rls-hardening` PR #3 into `main` once CI is 3/3 green.
-2. Start **`SYNC-1`** (Drift/SQLite local cache & `sync_push_batch` adapter) or **`AUTH-1`** (invite Edge Functions & Supabase Auth session context).
+1. Merge `feat/ui-1-design-system-and-l10n` PR #4 into `main` once CI is 3/3 green.
+2. Complete **`AUTH-1`** (invite Edge Functions & `supabase_flutter` auth session provider) and **`SYNC-1`** (Drift/SQLite local cache & `sync_push_batch` adapter).

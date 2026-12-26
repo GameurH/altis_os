@@ -12,8 +12,14 @@ dependencies:
   altis_core: ^0.1.0
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.0
   material_ui: ^1.14.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+
+flutter:
+  generate: true

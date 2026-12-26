@@ -2,13 +2,61 @@
   "@@locale": "en",
   "appTitleAthlete": "ALTIS Athlete",
   "appTitleCoach": "ALTIS Coach Studio",
+  "athleteGymFloorTitle": "ALTIS Athlete — Gym Floor",
   "nonMedicalDisclaimer": "General athletic mobility & recovery coaching only—not medical advice or clinical rehabilitation. Stop and consult a licensed clinician if you experience sharp or persistent pain.",
   "syncStatusOfflineQueued": "{count, plural, =1{1 set queued offline} other{{count} sets queued offline}}",
   "@syncStatusOfflineQueued": {
+    "description": "Count of offline Set Logs waiting in sync_outbox.",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
-  }
+  },
+  "tierRx": "RX",
+  "tierPerformance": "Performance",
+  "tierFoundations": "Foundations",
+  "metricDecrease": "Decrease {label}",
+  "@metricDecrease": {
+    "description": "Accessibility tooltip for decrementing a metric stepper.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "metricIncrease": "Increase {label}",
+  "@metricIncrease": {
+    "description": "Accessibility tooltip for incrementing a metric stepper.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "actionLogSet": "Log Set",
+  "actionCompleteBlock": "Complete Block",
+  "setCountLabel": "{count, plural, =1{1 set} other{{count} sets}}",
+  "@setCountLabel": {
+    "description": "Formatted count of sets in a Workout Block.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "roundCountLabel": "{count, plural, =1{1 round} other{{count} rounds}}",
+  "@roundCountLabel": {
+    "description": "Formatted count of rounds in an EMOM, AMRAP, or interval block.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timerLabelRest": "Rest",
+  "timerLabelEmom": "EMOM",
+  "timerLabelAmrap": "AMRAP",
+  "timerLabelForTime": "For Time",
+  "timerLabelInterval": "Interval"
 }

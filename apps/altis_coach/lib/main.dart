@@ -21,7 +21,10 @@ class AltisCoachApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: 'ALTIS Coach Studio',
+      onGenerateTitle: (context) =>
+          AltisLocalizations.of(context)?.appTitleCoach ?? 'ALTIS Coach Studio',
+      localizationsDelegates: AltisLocalizations.localizationsDelegates,
+      supportedLocales: AltisLocalizations.supportedLocales,
       theme: AltisTheme.light(),
       darkTheme: AltisTheme.dark(),
       routerConfig: _router,
@@ -34,8 +37,10 @@ class _CoachStudioHome extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final title =
+        AltisLocalizations.of(context)?.appTitleCoach ?? 'ALTIS Coach Studio';
     return Scaffold(
-      appBar: AppBar(title: const Text('ALTIS Coach Studio')),
+      appBar: AppBar(title: Text(title)),
       body: const Padding(
         padding: EdgeInsets.all(AltisTokens.spaceMd),
         child: Text(
