@@ -97,10 +97,17 @@ jobs:
       - name: Run Supabase DB advisors (strict zero-ERROR/WARN gate)
         run: |
           set -euo pipefail
-          ADVISORS_JSON="$(supabase db advisors --local)"
+          ADVISORS_ERR="$(mktemp)"
+          trap 'rm -f "$ADVISORS_ERR"' EXIT
+          ADVISORS_JSON="$(supabase db advisors --local 2>"$ADVISORS_ERR")"
+          cat "$ADVISORS_ERR" >&2
           echo "$ADVISORS_JSON"
-          echo "$ADVISORS_JSON" | jq -e '
-            type == "array" and
-            ([.[] | select((.level // "" | ascii_upcase) | IN("ERROR", "WARN", "WARNING"))] | length == 0)
-          ' >/dev/null
+          if [ -z "${ADVISORS_JSON//[[:space:]]/}" ]; then
+            grep -qi 'No issues found' "$ADVISORS_ERR"
+          else
+            echo "$ADVISORS_JSON" | jq -e '
+              type == "array" and
+              ([.[] | select((.level // "" | ascii_upcase) | IN("ERROR", "WARN", "WARNING"))] | length == 0)
+            ' >/dev/null
+          fi
           echo "OK: supabase db advisors reported 0 ERROR/WARN findings."
