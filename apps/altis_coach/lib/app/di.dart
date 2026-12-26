@@ -1,6 +1,7 @@
 import 'package:altis_analytics/altis_analytics.dart';
 import 'package:altis_auth/altis_auth.dart';
 import 'package:altis_club/altis_club.dart';
+import 'package:altis_programs/altis_programs.dart';
 import 'package:get_it/get_it.dart';
 
 final GetIt coachDi = GetIt.instance;
@@ -11,6 +12,7 @@ void configureCoachDependencies({
   ClubInviteGateway? inviteGateway,
   ClubRosterRepository? clubRosterRepository,
   ExerciseLibraryRepository? exerciseLibraryRepository,
+  ProgramAuthoringRepository? programAuthoringRepository,
 }) {
   final config = envConfig ?? SupabaseEnvConfig.fromEnvironment();
   if (!coachDi.isRegistered<SupabaseEnvConfig>()) {
@@ -47,18 +49,20 @@ void configureCoachDependencies({
           SupabaseExerciseLibraryRepository(config: config),
     );
   }
+  if (!coachDi.isRegistered<ProgramAuthoringRepository>()) {
+    coachDi.registerLazySingleton<ProgramAuthoringRepository>(
+      () =>
+          programAuthoringRepository ??
+          SupabaseProgramAuthoringRepository(config: config),
+    );
+  }
   if (!coachDi.isRegistered<ClubWorkspaceController>()) {
     coachDi.registerLazySingleton<ClubWorkspaceController>(
       () => ClubWorkspaceController(
         repository: coachDi<ClubRosterRepository>(),
         inviteGateway: coachDi<ClubInviteGateway>(),
-        sessionContextProvider: () =>
-            switch (coachDi<AuthSessionController>().currentState) {
-              AuthAuthenticated(:final context) => context,
-              _ => null,
-            },
-        accessTokenProvider: () =>
-            coachDi<AuthSessionRepository>().currentSession()?.accessToken,
+        sessionContextProvider: _activeClubContext,
+        accessTokenProvider: _activeAccessToken,
       ),
     );
   }
@@ -66,13 +70,17 @@ void configureCoachDependencies({
     coachDi.registerLazySingleton<ExerciseLibraryController>(
       () => ExerciseLibraryController(
         repository: coachDi<ExerciseLibraryRepository>(),
-        sessionContextProvider: () =>
-            switch (coachDi<AuthSessionController>().currentState) {
-              AuthAuthenticated(:final context) => context,
-              _ => null,
-            },
-        accessTokenProvider: () =>
-            coachDi<AuthSessionRepository>().currentSession()?.accessToken,
+        sessionContextProvider: _activeClubContext,
+        accessTokenProvider: _activeAccessToken,
+      ),
+    );
+  }
+  if (!coachDi.isRegistered<ProgramBuilderController>()) {
+    coachDi.registerLazySingleton<ProgramBuilderController>(
+      () => ProgramBuilderController(
+        repository: coachDi<ProgramAuthoringRepository>(),
+        sessionContextProvider: _activeClubContext,
+        accessTokenProvider: _activeAccessToken,
       ),
     );
   }
@@ -82,3 +90,12 @@ void configureCoachDependencies({
     );
   }
 }
+
+ClubSessionContext? _activeClubContext() =>
+    switch (coachDi<AuthSessionController>().currentState) {
+      AuthAuthenticated(:final context) => context,
+      _ => null,
+    };
+
+String? _activeAccessToken() =>
+    coachDi<AuthSessionRepository>().currentSession()?.accessToken;
