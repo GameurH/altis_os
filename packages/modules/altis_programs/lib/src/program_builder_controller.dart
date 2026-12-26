@@ -6,6 +6,7 @@ import 'package:meta/meta.dart';
 
 import 'program_models.dart';
 import 'program_permission_policy.dart';
+import 'program_publish_gateway.dart';
 import 'program_repository.dart';
 
 /// Immutable state snapshot for [ProgramBuilderController].
@@ -53,12 +54,15 @@ final class ProgramBuilderController {
     required this.repository,
     required ClubSessionContext? Function() sessionContextProvider,
     required String? Function() accessTokenProvider,
+    ProgramPublishGateway? publishGateway,
   }) : _sessionContextProvider = sessionContextProvider,
-       _accessTokenProvider = accessTokenProvider;
+       _accessTokenProvider = accessTokenProvider,
+       _publishGateway = publishGateway;
 
   final ProgramAuthoringRepository repository;
   final ClubSessionContext? Function() _sessionContextProvider;
   final String? Function() _accessTokenProvider;
+  final ProgramPublishGateway? _publishGateway;
 
   final StreamController<ProgramBuilderState> _controller =
       StreamController<ProgramBuilderState>.broadcast();
@@ -1051,6 +1055,118 @@ final class ProgramBuilderController {
         roundingIncrement: roundingIncrement,
       ),
     );
+  }
+
+  /// Atomically publishes the active Program Week to the selected Training Groups
+  /// via [ProgramPublishGateway], preserving optimistic concurrency (`version`).
+  Future<Result<PublishWeekResult>> publishActiveWeek({
+    required List<String> groupIds,
+    required String startsOn,
+    String? endsOn,
+    int activeWeekOffset = 0,
+    bool acknowledgeNonMedical = false,
+  }) async {
+    final gateway = _publishGateway;
+    if (gateway == null) {
+      const failure = ValidationFailure(
+        'Publish gateway is not configured.',
+        code: 'PUBLISH_GATEWAY_NOT_CONFIGURED',
+      );
+      _emit(_currentState.copyWith(lastError: failure));
+      return const Err<PublishWeekResult>(failure);
+    }
+
+    final session = _requireSession();
+    if (session case Err<(ClubSessionContext, String)>(:final failure)) {
+      _emit(_currentState.copyWith(lastError: failure));
+      return Err<PublishWeekResult>(failure);
+    }
+    final (ctx, token) = (session as Ok<(ClubSessionContext, String)>).value;
+
+    if (!ProgramPermissionPolicy.canManagePrograms(ctx)) {
+      const failure = AuthorizationFailure(
+        'Only club_owner or head_coach may publish program weeks.',
+        code: 'FORBIDDEN',
+      );
+      _emit(_currentState.copyWith(lastError: failure));
+      return const Err<PublishWeekResult>(failure);
+    }
+
+    final week = _currentState.activeWeek;
+    if (week == null) {
+      const failure = ValidationFailure(
+        'Open a program week before publishing.',
+        code: 'NO_ACTIVE_WEEK',
+      );
+      _emit(_currentState.copyWith(lastError: failure));
+      return const Err<PublishWeekResult>(failure);
+    }
+
+    _emit(_currentState.copyWith(isLoading: true, clearError: true));
+
+    final result = await gateway.publishProgramWeek(
+      accessToken: token,
+      clubId: ctx.clubId,
+      programId: week.program.id,
+      programWeekId: week.week.id,
+      expectedVersion: week.program.version,
+      groupIds: groupIds,
+      startsOn: startsOn,
+      endsOn: endsOn,
+      activeWeekOffset: activeWeekOffset,
+      acknowledgeNonMedical: acknowledgeNonMedical,
+    );
+
+    if (result case Err<PublishWeekResult>(:final failure)) {
+      _emit(_currentState.copyWith(isLoading: false, lastError: failure));
+      return Err<PublishWeekResult>(failure);
+    }
+
+    final published = (result as Ok<PublishWeekResult>).value;
+    final updatedProgram = week.program.copyWith(
+      status: published.status,
+      version: published.version,
+      requiresNonMedicalAck: published.requiresNonMedicalAck,
+      updatedAt: published.publishedAt,
+    );
+
+    final assignedSet = published.assignedGroupIds.toSet();
+    final existingByGroup = <String, ProgramAssignment>{
+      for (final a in week.assignments) a.groupId: a,
+    };
+    final nextAssignments = <ProgramAssignment>[
+      for (final a in week.assignments)
+        if (!assignedSet.contains(a.groupId)) a,
+      for (final groupId in published.assignedGroupIds)
+        ProgramAssignment(
+          id: existingByGroup[groupId]?.id ?? UuidV7.generate(),
+          clubId: ctx.clubId,
+          programId: updatedProgram.id,
+          groupId: groupId,
+          startsOn: startsOn,
+          endsOn: endsOn,
+          activeWeekOffset: activeWeekOffset,
+          updatedAt: published.publishedAt,
+        ),
+    ];
+
+    final nextPrograms = _currentState.programs
+        .map((p) => p.id == updatedProgram.id ? updatedProgram : p)
+        .toList(growable: false);
+
+    _emit(
+      _currentState.copyWith(
+        programs: List<ProgramTrackSummary>.unmodifiable(nextPrograms),
+        activeProgram: updatedProgram,
+        activeWeek: week.copyWith(
+          program: updatedProgram,
+          assignments: nextAssignments,
+        ),
+        isLoading: false,
+        clearError: true,
+      ),
+    );
+    return Ok<PublishWeekResult>(published);
   }
 
   Future<void> dispose() => _controller.close();

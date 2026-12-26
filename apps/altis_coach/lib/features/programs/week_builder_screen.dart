@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/di.dart';
 import '../shared/coach_formatting.dart';
 import 'block_item_editor_dialog.dart';
+import 'publish_week_dialog.dart';
 import 'tier_preview_panel.dart';
 
 /// Unified 7-day polymorphic Weekly Block Builder supporting all 10 [BlockType]
@@ -39,10 +40,15 @@ class _WeekBuilderScreenState extends State<WeekBuilderScreen> {
 
   StreamSubscription<ProgramBuilderState>? _programSub;
   StreamSubscription<ExerciseLibraryState>? _exerciseSub;
+  StreamSubscription<ClubWorkspaceState>? _workspaceSub;
   StreamSubscription<AuthSessionState>? _authSub;
 
   ProgramBuilderState _programState = const ProgramBuilderState();
   List<ExerciseItem> _exercises = const <ExerciseItem>[];
+  List<TrainingGroupSummary> _groups = const <TrainingGroupSummary>[];
+  PublishWeekResult? _lastPublishResult;
+  AltisFailure? _publishFailure;
+  PublishWeekSubmission? _lastPublishRequest;
   int _selectedDay = 1;
   bool _initializedDaySelection = false;
 
@@ -56,6 +62,7 @@ class _WeekBuilderScreenState extends State<WeekBuilderScreen> {
 
     _programState = _programController.currentState;
     _exercises = _exerciseController.currentState.exercises;
+    _groups = _workspaceController.currentState.groups;
 
     _programSub = _programController.states.listen((next) {
       if (!mounted) return;
@@ -67,6 +74,11 @@ class _WeekBuilderScreenState extends State<WeekBuilderScreen> {
     _exerciseSub = _exerciseController.states.listen((next) {
       if (mounted) {
         setState(() => _exercises = next.exercises);
+      }
+    });
+    _workspaceSub = _workspaceController.states.listen((next) {
+      if (mounted) {
+        setState(() => _groups = next.groups);
       }
     });
     _authSub = _authController.states.listen((authState) {
@@ -94,6 +106,7 @@ class _WeekBuilderScreenState extends State<WeekBuilderScreen> {
   void dispose() {
     unawaited(_programSub?.cancel());
     unawaited(_exerciseSub?.cancel());
+    unawaited(_workspaceSub?.cancel());
     unawaited(_authSub?.cancel());
     super.dispose();
   }
@@ -112,6 +125,10 @@ class _WeekBuilderScreenState extends State<WeekBuilderScreen> {
     if (_exerciseController.currentState.exercises.isEmpty &&
         !_exerciseController.currentState.isLoading) {
       unawaited(_exerciseController.loadExercises());
+    }
+    if (_workspaceController.currentState.groups.isEmpty &&
+        !_workspaceController.currentState.isLoading) {
+      unawaited(_workspaceController.loadWorkspace());
     }
   }
 
@@ -175,6 +192,8 @@ class _WeekBuilderScreenState extends State<WeekBuilderScreen> {
           aggregate.program,
           assignedGroupIds: aggregate.assignedGroupIds,
         );
+    final canPublish =
+        ctx != null && ProgramPermissionPolicy.canManagePrograms(ctx);
     final dayTemplates =
         aggregate.templatesByDay[_selectedDay] ?? const <WorkoutTemplate>[];
     final activeTemplate = dayTemplates.isNotEmpty ? dayTemplates.first : null;
@@ -220,6 +239,13 @@ class _WeekBuilderScreenState extends State<WeekBuilderScreen> {
                   label: Text(l10n.weekDeloadLabel(deloadPct)),
                   visualDensity: VisualDensity.compact,
                 ),
+              if (canPublish)
+                AltisActionButton(
+                  label: l10n.publishWeekAction,
+                  icon: Icons.publish_outlined,
+                  compact: true,
+                  onPressed: () => unawaited(_openPublishDialog(aggregate)),
+                ),
             ],
           ),
           const SizedBox(height: AltisTokens.spaceXs),
@@ -255,7 +281,27 @@ class _WeekBuilderScreenState extends State<WeekBuilderScreen> {
               message: l10n.coachReadOnlyProgramNotice,
             ),
           ],
-          if (_programState.lastError != null) ...[
+          if (_lastPublishResult != null) ...[
+            const SizedBox(height: AltisTokens.spaceSm),
+            AltisInlineBanner(
+              tone: AltisBannerTone.success,
+              title: l10n.publishSuccessTitle,
+              message: l10n.publishSuccessMessage(
+                l10n.publishSummaryTemplates(
+                  _lastPublishResult!.publishedTemplateCount,
+                ),
+                l10n.publishSummaryGroups(
+                  _lastPublishResult!.assignedGroupIds.length,
+                ),
+                _lastPublishResult!.version,
+              ),
+              onDismiss: () => setState(() => _lastPublishResult = null),
+            ),
+          ],
+          if (_publishFailure != null) ...[
+            const SizedBox(height: AltisTokens.spaceSm),
+            _buildPublishFailureBanner(_publishFailure!, l10n),
+          ] else if (_programState.lastError != null) ...[
             const SizedBox(height: AltisTokens.spaceSm),
             AltisInlineBanner(
               tone: AltisBannerTone.error,
@@ -755,6 +801,105 @@ class _WeekBuilderScreenState extends State<WeekBuilderScreen> {
     );
     if (edited != null) {
       await _programController.saveBlockItem(edited);
+    }
+  }
+
+  Widget _buildPublishFailureBanner(
+    AltisFailure failure,
+    AltisLocalizations l10n,
+  ) => switch (failure) {
+    ConflictFailure() => AltisInlineBanner(
+      tone: AltisBannerTone.error,
+      title: l10n.publishConflictTitle,
+      message: l10n.publishConflictMessage,
+      actionLabel: l10n.publishRefreshAndRetryAction,
+      onAction: () => unawaited(_refreshAndRetryPublish()),
+      onDismiss: () => setState(() => _publishFailure = null),
+    ),
+    AuthorizationFailure() => AltisInlineBanner(
+      tone: AltisBannerTone.error,
+      title: l10n.publishPermissionDeniedTitle,
+      message: l10n.publishPermissionDeniedMessage,
+      onDismiss: () => setState(() => _publishFailure = null),
+    ),
+    ValidationFailure(:final message) => AltisInlineBanner(
+      tone: AltisBannerTone.warning,
+      title: l10n.publishValidationErrorTitle,
+      message: message.isNotEmpty
+          ? message
+          : l10n.publishValidationErrorMessage,
+      onDismiss: () => setState(() => _publishFailure = null),
+    ),
+    _ => AltisInlineBanner(
+      tone: AltisBannerTone.error,
+      message: failure.message,
+      actionLabel: _lastPublishRequest == null ? null : l10n.actionRetry,
+      onAction: _lastPublishRequest == null
+          ? null
+          : () => unawaited(_executePublish(_lastPublishRequest!)),
+      onDismiss: () => setState(() => _publishFailure = null),
+    ),
+  };
+
+  Future<void> _openPublishDialog(ProgramWeekAggregate aggregate) async {
+    final submission = await showDialog<PublishWeekSubmission>(
+      context: context,
+      builder: (_) => PublishWeekDialog(
+        aggregate: aggregate,
+        availableGroups: _groups,
+        initialGroupIds: _lastPublishRequest?.groupIds.toSet(),
+        initialStartsOn: _lastPublishRequest?.startsOn,
+        initialEndsOn: _lastPublishRequest?.endsOn,
+        initialAcknowledgeNonMedical:
+            _lastPublishRequest?.acknowledgeNonMedical ?? false,
+      ),
+    );
+    if (submission != null) {
+      await _executePublish(submission);
+    }
+  }
+
+  Future<void> _executePublish(PublishWeekSubmission submission) async {
+    setState(() {
+      _lastPublishRequest = submission;
+      _publishFailure = null;
+      _lastPublishResult = null;
+    });
+    final res = await _programController.publishActiveWeek(
+      groupIds: submission.groupIds,
+      startsOn: submission.startsOn,
+      endsOn: submission.endsOn,
+      acknowledgeNonMedical: submission.acknowledgeNonMedical,
+    );
+    if (!mounted) return;
+    switch (res) {
+      case Ok<PublishWeekResult>(:final value):
+        setState(() {
+          _lastPublishResult = value;
+          _publishFailure = null;
+        });
+      case Err<PublishWeekResult>(:final failure):
+        setState(() {
+          _publishFailure = failure;
+          _lastPublishResult = null;
+        });
+    }
+  }
+
+  Future<void> _refreshAndRetryPublish() async {
+    final pendingRequest = _lastPublishRequest;
+    setState(() => _publishFailure = null);
+    final refreshed = await _programController.openProgram(
+      widget.programId,
+      weekId: widget.weekId,
+    );
+    if (!mounted) return;
+    if (refreshed case Err<ProgramBuilderState>(:final failure)) {
+      setState(() => _publishFailure = failure);
+      return;
+    }
+    if (pendingRequest != null) {
+      await _executePublish(pendingRequest);
     }
   }
 }

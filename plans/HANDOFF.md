@@ -7,28 +7,28 @@
 - **Phase 1 Tenancy Posture:** Multi-club `club_id` + Supabase RLS schema from Day 1, paired with operator-provisioned single-club onboarding UX in `M01`.
 
 ## Active Milestone (`now`: 1 / 2 max)
-- **`M02`** — Coach Studio Programming & Group Publishing (`plans/milestones/M02-coach-studio-programming.md`)
+- **`M03`** — Offline-First Athlete Runner & Idempotent Sync (`plans/milestones/M03-offline-athlete-runner.md`)
 
-## Active Tasks (`now`: 1 / 3 max)
-- **`COACH-4`** (`plans/tasks/COACH-4.md`, rank `260`, `needs: [DATA-3, COACH-3]`) — Wire `altis_coach` Group Publishing flow (`publish-program-week`, `409 Conflict` recovery) & `M02` Publish-to-Drift E2E gate (`scripts/smoke_coach_publish.sh`).
+## Active Tasks (`now`: 0 / 3 max)
+- None yet — decompose `M03` into atomic tasks (`310`–`360`) on next session start after PR #13 merges.
 
 ## Recently Completed
-- **`COACH-3`** (`done`, branch `feat/coach-3-studio-ui`, archived `plans/archive/2026-12/COACH-3.md`) — Wired `go_router` + `AltisAdaptiveShell` in `apps/altis_coach` (`/roster`, `/exercises`, `/programs`, `/programs/:programId/weeks/:weekId`), built Roster (group create/archive, inline `ScalingTier` switcher, role-gated invites), searchable Exercise Library (read-only Global Seed vs club CRUD), unified 7-day Polymorphic Block Builder (10 presets, 7 prescriptions, inline `scaling_variants`, live `ScalingResolver` preview, automatic `NonMedicalBoundaryBanner`, Group Coach scope gating), aligned scaled `hold_breath` non-medical boundary in `altis_core`/`altis_programs`, and added **7/7** `altis_coach` widget tests.
-- **`UI-2`** (`done`, `PR #11` `ce8cdcf`, archived `plans/archive/2026-12/UI-2.md`) — Extended `AltisTokens`/`AltisTheme`, added `AltisCategoryBadge`, `AltisBlockTypeChip`, `AltisInlineBanner`, `AltisAdaptiveShell`, expanded `app_en.arb`, and **12/12** `altis_ui` tests.
-- **`DATA-3`** (`done`, `PR #10` `781f202`, archived `plans/archive/2026-12/DATA-3.md`) — Atomic `publish_program_week` RPC, Edge Function, hydrated `WatermarkDeltaPuller`, `ProgramPublishGateway`, **53/53 pgTAP**, adversarial-review PASS.
-- **`COACH-2`** (`done`, `PR #9` `7d0af56`, archived `plans/archive/2026-12/COACH-2.md`) — `altis_programs` models, 10-block/7-prescription presets, PostgREST repository, `ProgramBuilderController`.
-- **`COACH-1`** (`done`, `PR #8` `33ec2b4`, archived `plans/archive/2026-12/COACH-1.md`) — `altis_club` models, RBAC, PostgREST repos, controllers.
+- **`M02` (Closed)** (`PR #8`–`PR #13`, archived `plans/archive/2026-12/M02-coach-studio-programming.md`) — Delivered full Coach Studio roster, Exercise Library, polymorphic 7-day Block Builder, Group Publishing with optimistic concurrency (`409` Refresh & Retry), non-medical guards (`422`), and CI Publish-to-Drift `<3s` E2E verification.
+- **`COACH-4`** (`done`, branch `feat/coach-4-group-publishing-and-e2e`, archived `plans/archive/2026-12/COACH-4.md`) — Added `ProgramBuilderController.publishActiveWeek` (wired via `coachDi`), `PublishWeekDialog`, `409 Conflict` Refresh & Retry + `422`/`403` banners in `WeekBuilderScreen`, ES256-safe `verify_jwt = false` for all 3 Edge Functions in `supabase/config.toml`, dual-mode `coach_publish_e2e_smoke_test.dart`, and `scripts/smoke_coach_publish.sh` wired into CI `supabase_db`.
+- **`COACH-3`** (`done`, `PR #12` `d5735ab`, archived `plans/archive/2026-12/COACH-3.md`) — `go_router` + `AltisAdaptiveShell`, Roster, Exercise Library, 7-day Polymorphic Block Builder, 7/7 widget tests.
+- **`UI-2`** (`done`, `PR #11` `ce8cdcf`, archived `plans/archive/2026-12/UI-2.md`) — Coach Studio `altis_ui` tokens/components & ARB catalog, 12/12 tests.
+- **`DATA-3`** (`done`, `PR #10` `781f202`, archived `plans/archive/2026-12/DATA-3.md`) — Atomic `publish_program_week` RPC, Edge Function, hydrated `WatermarkDeltaPuller`, 53/53 pgTAP.
 
 ## Follow-Up Notes
 - Consider pagination (`Range` / composite `(updated_at, id)` cursor) and nested edit timestamp triggers before high-volume multi-club scale.
-- Wire a Coach Studio sign-in screen when promoting past operator-provisioned dev tokens (or inside `COACH-4` / `M03` prep).
+- Wire app sign-in screens cleanly as part of `M03` / pilot onboarding prep.
 
-## Last Verified Gate (`2026-12-26`, branch `feat/coach-3-studio-ui`)
-- Local `melos run check` → PASS (71 files formatted, 0 changed, boundaries OK, `dart analyze --fatal-infos` 0 issues, **72/72 tests**: `altis_core` 14/14, `altis_auth` 5/5, `altis_club` 12/12, `altis_programs` 12/12, `altis_session` 2/2, `altis_sync` 6/6, `altis_ui` 12/12, `altis_athlete` 2/2, `altis_coach` 7/7)
+## Last Verified Gate (`2026-12-26`, branch `feat/coach-4-group-publishing-and-e2e`)
+- Local `melos run check` → PASS (73 files formatted, 0 changed, boundaries OK, `dart analyze --fatal-infos` 0 issues, **76/76 tests**: `altis_core` 14/14, `altis_auth` 5/5, `altis_club` 12/12, `altis_programs` 14/14, `altis_session` 2/2, `altis_sync` 6/6, `altis_ui` 12/12, `altis_athlete` 2/2, `altis_coach` 9/9)
 - Local `melos run coverage:core` → PASS (**97.1%**, `828/853` lines)
-- Local `melos run check_docs` → PASS (`HANDOFF.md` <8 KB, WIP caps 1/2 milestones & 1/3 tasks)
-- Live CI `supabase_db` (`PR #11` / `main` `ce8cdcf`) → 3/3 green, **53/53 pgTAP**, 0 ERROR/WARN advisors, `smoke_offline_sync.sh` passed.
+- Local `melos run check_docs` → PASS (`HANDOFF.md` <8 KB, WIP caps 1/2 milestones & 0/3 tasks)
+- Live CI `supabase_db` (`PR #13`) → runs 53/53 pgTAP, 0-WARN advisors, `smoke_offline_sync.sh`, and **`smoke_coach_publish.sh`** (5-day hybrid publish, `422`/`409`, `<3s` Drift pull, 0 cross-club reads).
 
 ## Exact Next Step
-1. Merge `feat/coach-3-studio-ui` PR #12 into `main` once CI is green.
-2. Execute **`COACH-4`** (wire `publish-program-week` + `409` conflict recovery into `altis_coach`, add `scripts/smoke_coach_publish.sh` to CI `supabase_db`, close `M02` and promote `M03`).
+1. Confirm PR #13 CI is 3/3 green (including live `scripts/smoke_coach_publish.sh`) and merge into `main`.
+2. Decompose **`M03`** (`plans/milestones/M03-offline-athlete-runner.md`) into atomic tasks (`310`–`360`) and start the first `now` task (athlete daily schedule, timers, ≤2-tap set logger, offline outbox crash recovery).

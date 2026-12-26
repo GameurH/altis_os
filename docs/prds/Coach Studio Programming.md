@@ -12,8 +12,11 @@ code_refs:
   - apps/altis_coach/lib/features/programs/programs_screen.dart
   - apps/altis_coach/lib/features/programs/week_builder_screen.dart
   - apps/altis_coach/lib/features/programs/block_item_editor_dialog.dart
+  - apps/altis_coach/lib/features/programs/publish_week_dialog.dart
   - apps/altis_coach/lib/features/programs/tier_preview_panel.dart
   - packages/modules/altis_programs/lib/altis_programs.dart
+  - packages/modules/altis_programs/test/coach_publish_e2e_smoke_test.dart
+  - scripts/smoke_coach_publish.sh
   - packages/modules/altis_programs/lib/src/program_models.dart
   - packages/modules/altis_programs/lib/src/program_repository.dart
   - packages/modules/altis_programs/lib/src/program_builder_controller.dart

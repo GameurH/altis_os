@@ -624,12 +624,70 @@ final class _FakeProgramRepo implements ProgramAuthoringRepository {
   }
 }
 
+final class _FakeProgramPublishGateway implements ProgramPublishGateway {
+  final List<
+    ({
+      String programId,
+      String programWeekId,
+      int expectedVersion,
+      List<String> groupIds,
+      String startsOn,
+      String? endsOn,
+      bool acknowledgeNonMedical,
+    })
+  >
+  calls = [];
+
+  Result<PublishWeekResult> Function(int expectedVersion)? responder;
+
+  @override
+  Future<Result<PublishWeekResult>> publishProgramWeek({
+    required String accessToken,
+    required String clubId,
+    required String programId,
+    required String programWeekId,
+    required int expectedVersion,
+    required List<String> groupIds,
+    required String startsOn,
+    String? endsOn,
+    int activeWeekOffset = 0,
+    bool acknowledgeNonMedical = false,
+  }) async {
+    calls.add((
+      programId: programId,
+      programWeekId: programWeekId,
+      expectedVersion: expectedVersion,
+      groupIds: groupIds,
+      startsOn: startsOn,
+      endsOn: endsOn,
+      acknowledgeNonMedical: acknowledgeNonMedical,
+    ));
+    if (responder != null) {
+      return responder!(expectedVersion);
+    }
+    return Ok(
+      PublishWeekResult(
+        programId: programId,
+        programWeekId: programWeekId,
+        clubId: clubId,
+        status: ProgramStatus.published,
+        version: expectedVersion + 1,
+        requiresNonMedicalAck: acknowledgeNonMedical,
+        publishedTemplateCount: 1,
+        assignedGroupIds: groupIds,
+        publishedAt: DateTime.utc(2026, 12, 26, 19, 0),
+      ),
+    );
+  }
+}
+
 Future<
   ({
     _FakeInviteGateway invites,
     _FakeClubRosterRepo roster,
     _FakeExerciseRepo exercises,
     _FakeProgramRepo programs,
+    _FakeProgramPublishGateway publish,
   })
 >
 _configureSignedInCoach({
@@ -656,6 +714,7 @@ _configureSignedInCoach({
   final roster = _FakeClubRosterRepo();
   final exercises = _FakeExerciseRepo();
   final programs = _FakeProgramRepo();
+  final publish = _FakeProgramPublishGateway();
 
   configureCoachDependencies(
     envConfig: SupabaseEnvConfig.validated(
@@ -667,6 +726,7 @@ _configureSignedInCoach({
     clubRosterRepository: roster,
     exerciseLibraryRepository: exercises,
     programAuthoringRepository: programs,
+    programPublishGateway: publish,
   );
   await coachDi<AuthSessionController>().hydrate(preferredClubId: _clubId);
   return (
@@ -674,6 +734,7 @@ _configureSignedInCoach({
     roster: roster,
     exercises: exercises,
     programs: programs,
+    publish: publish,
   );
 }
 
@@ -1001,6 +1062,224 @@ void main() {
       );
       expect(find.text('Add Workout'), findsNothing);
       expect(find.text('Quick Presets'), findsNothing);
+      expect(find.text('Publish Week'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'PublishWeekDialog enforces non-medical ack, assigns 2 groups, and shows success summary',
+    (tester) async {
+      addTearDown(tester.view.reset);
+      final deps = await _configureSignedInCoach(role: ClubRole.headCoach);
+      deps.programs.seedProgram(
+        program: const ProgramTrackSummary(
+          id: 'prog-pub',
+          clubId: _clubId,
+          title: 'Hybrid Publish Track',
+          category: ProgramCategory.periodizedHybrid,
+          version: 1,
+          requiresNonMedicalAck: false,
+        ),
+        week: const ProgramWeek(
+          id: 'wk-p1',
+          clubId: _clubId,
+          programId: 'prog-pub',
+          weekNumber: 1,
+        ),
+        templates: [
+          WorkoutTemplate(
+            id: 'tpl-p1',
+            clubId: _clubId,
+            programWeekId: 'wk-p1',
+            dayOfWeek: 1,
+            title: 'Day 1 Flow',
+            category: ProgramCategory.periodizedHybrid,
+            blocks: [
+              ProgramBlockPreset.mobilityFlow(
+                clubId: _clubId,
+                workoutTemplateId: 'tpl-p1',
+                position: 0,
+                exerciseId: _exMobility,
+              ),
+            ],
+          ),
+        ],
+      );
+
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.physicalSize = const Size(1280, 960);
+      await tester.pumpWidget(
+        const AltisCoachApp(initialLocation: '/programs/prog-pub/weeks/wk-p1'),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Publish Week'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Publish Program Week'), findsOneWidget);
+      // Select both groups
+      await tester.tap(find.text('Competition Squad'));
+      await tester.tap(find.text('Foundations Strength'));
+      await tester.pumpAndSettle();
+
+      // Submitting before checking non-medical confirmation stays inside dialog
+      final submitInDialog = find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Publish Week'),
+      );
+      await tester.tap(submitInDialog);
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(deps.publish.calls, isEmpty);
+
+      // Confirm non-medical boundary and publish
+      final ackCheckbox = find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.textContaining('non-medical'),
+      );
+      await tester.ensureVisible(ackCheckbox.last);
+      await tester.tap(ackCheckbox.last);
+      await tester.pumpAndSettle();
+      await tester.tap(submitInDialog);
+      await tester.pumpAndSettle();
+
+      expect(deps.publish.calls, hasLength(1));
+      final call = deps.publish.calls.single;
+      expect(call.expectedVersion, 1);
+      expect(call.acknowledgeNonMedical, isTrue);
+      expect(call.groupIds.toSet(), {_groupA, _groupB});
+      expect(find.text('Week Published'), findsOneWidget);
+      expect(
+        find.text('Published 1 Workout Template to 2 Training Groups (v2).'),
+        findsOneWidget,
+      );
+      expect(find.text('v2'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Publish flow recovers from 409 conflict via Refresh & Retry and surfaces 422/403 banners',
+    (tester) async {
+      addTearDown(tester.view.reset);
+      final deps = await _configureSignedInCoach(role: ClubRole.headCoach);
+      deps.programs.seedProgram(
+        program: const ProgramTrackSummary(
+          id: 'prog-conflict',
+          clubId: _clubId,
+          title: 'Strength Wave',
+          category: ProgramCategory.strengthHypertrophy,
+          version: 1,
+        ),
+        week: const ProgramWeek(
+          id: 'wk-c1',
+          clubId: _clubId,
+          programId: 'prog-conflict',
+          weekNumber: 1,
+        ),
+        templates: const [
+          WorkoutTemplate(
+            id: 'tpl-c1',
+            clubId: _clubId,
+            programWeekId: 'wk-c1',
+            dayOfWeek: 1,
+            title: 'Lower Strength',
+            category: ProgramCategory.strengthHypertrophy,
+          ),
+        ],
+      );
+
+      // 1. First call fails 409 while server advances program to v2
+      var attempt = 0;
+      deps.publish.responder = (expectedVersion) {
+        attempt++;
+        if (attempt == 1) {
+          deps.programs.programs[0] = deps.programs.programs[0].copyWith(
+            version: 2,
+          );
+          return const Err(
+            ConflictFailure('Stale version', code: 'VERSION_CONFLICT'),
+          );
+        }
+        return Ok(
+          PublishWeekResult(
+            programId: 'prog-conflict',
+            programWeekId: 'wk-c1',
+            clubId: _clubId,
+            status: ProgramStatus.published,
+            version: expectedVersion + 1,
+            requiresNonMedicalAck: false,
+            publishedTemplateCount: 1,
+            assignedGroupIds: const [_groupA],
+            publishedAt: DateTime.utc(2026, 12, 26, 19, 10),
+          ),
+        );
+      };
+
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.physicalSize = const Size(1280, 960);
+      await tester.pumpWidget(
+        const AltisCoachApp(
+          initialLocation: '/programs/prog-conflict/weeks/wk-c1',
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Publish Week'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Competition Squad'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Publish Week'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Version Conflict'), findsOneWidget);
+      expect(find.text('Refresh & Retry'), findsOneWidget);
+
+      await tester.tap(find.text('Refresh & Retry'));
+      await tester.pumpAndSettle();
+      expect(deps.publish.calls.last.expectedVersion, 2);
+      expect(find.text('Week Published'), findsOneWidget);
+      expect(find.text('v3'), findsOneWidget);
+
+      // 2. 422 Validation Error banner
+      deps.publish.responder = (_) => const Err(
+        ValidationFailure(
+          'At least one valid block is required.',
+          code: 'VALIDATION_ERROR',
+        ),
+      );
+      await tester.tap(find.text('Publish Week'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Publish Week'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Cannot Publish Week'), findsOneWidget);
+      expect(
+        find.text('At least one valid block is required.'),
+        findsOneWidget,
+      );
+
+      // 3. 403 Permission Error banner
+      deps.publish.responder = (_) =>
+          const Err(AuthorizationFailure('Forbidden', code: 'FORBIDDEN'));
+      await tester.tap(find.text('Publish Week'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Publish Week'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Permission Required'), findsOneWidget);
     },
   );
 }
