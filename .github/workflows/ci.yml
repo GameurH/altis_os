@@ -87,6 +87,15 @@ jobs:
         with:
           version: 3.8.0
 
+      - name: Set up Flutter (stable) for live E2E smoke test
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Resolve Dart workspace dependencies
+        run: dart pub get
+
       - name: Start local Supabase stack
         run: supabase start
 
@@ -113,3 +122,6 @@ jobs:
             ' >/dev/null
           fi
           echo "OK: supabase db advisors reported 0 ERROR/WARN findings."
+
+      - name: Run live offline-to-Supabase E2E hybrid smoke test
+        run: bash scripts/smoke_offline_sync.sh
