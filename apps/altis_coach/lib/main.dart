@@ -3,20 +3,45 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app/di.dart';
+import 'app/router.dart';
 
 void main() {
   configureCoachDependencies();
   runApp(const AltisCoachApp());
 }
 
-final GoRouter _router = GoRouter(
-  routes: [
-    GoRoute(path: '/', builder: (context, state) => const _CoachStudioHome()),
-  ],
-);
+class AltisCoachApp extends StatefulWidget {
+  const AltisCoachApp({
+    super.key,
+    this.initialLocation = '/roster',
+    this.router,
+  });
 
-class AltisCoachApp extends StatelessWidget {
-  const AltisCoachApp({super.key});
+  final String initialLocation;
+  final GoRouter? router;
+
+  @override
+  State<AltisCoachApp> createState() => _AltisCoachAppState();
+}
+
+class _AltisCoachAppState extends State<AltisCoachApp> {
+  GoRouter? _ownedRouter;
+
+  GoRouter get _effectiveRouter => widget.router ?? _ownedRouter!;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.router == null) {
+      _ownedRouter = createCoachRouter(initialLocation: widget.initialLocation);
+    }
+  }
+
+  @override
+  void dispose() {
+    _ownedRouter?.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,26 +52,7 @@ class AltisCoachApp extends StatelessWidget {
       supportedLocales: AltisLocalizations.supportedLocales,
       theme: AltisTheme.light(),
       darkTheme: AltisTheme.dark(),
-      routerConfig: _router,
-    );
-  }
-}
-
-class _CoachStudioHome extends StatelessWidget {
-  const _CoachStudioHome();
-
-  @override
-  Widget build(BuildContext context) {
-    final title =
-        AltisLocalizations.of(context)?.appTitleCoach ?? 'ALTIS Coach Studio';
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: const Padding(
-        padding: EdgeInsets.all(AltisTokens.spaceMd),
-        child: Text(
-          'Operator-Provisioned Club Studio • Multi-Category Polymorphic Programming',
-        ),
-      ),
+      routerConfig: _effectiveRouter,
     );
   }
 }

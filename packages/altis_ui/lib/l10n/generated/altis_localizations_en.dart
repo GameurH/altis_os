@@ -520,4 +520,65 @@ class AltisLocalizationsEn extends AltisLocalizations {
 
   @override
   String get publishRefreshAndRetryAction => 'Refresh & Retry';
+
+  @override
+  String get coachSignInRequiredNotice =>
+      'Sign in with an active Club session to load and edit Coach Studio data.';
+
+  @override
+  String get coachReadOnlyProgramNotice =>
+      'Read-only view: your Club role cannot edit this Program.';
+
+  @override
+  String get rosterSelectGroupPrompt =>
+      'Select a Training Group to view and manage its roster.';
+
+  @override
+  String get rosterNoMembersInGroup =>
+      'No members assigned to this Training Group yet.';
+
+  @override
+  String get rosterUnarchiveGroupAction => 'Restore Group';
+
+  @override
+  String rosterInviteSuccess(String email) {
+    return 'Invite sent to $email.';
+  }
+
+  @override
+  String get builderNoProgramSelected =>
+      'Select a Program to open the Weekly Block Builder.';
+
+  @override
+  String get builderAddWeekAction => 'Add Week';
+
+  @override
+  String get builderAddItemAction => 'Add Exercise';
+
+  @override
+  String get builderWorkoutTitleLabel => 'Workout title';
+
+  @override
+  String get builderEstimatedMinutesLabel => 'Estimated minutes';
+
+  @override
+  String get builderCoachBriefLabel => 'Coach brief';
+
+  @override
+  String get builderScaledBadge => 'Scaled';
+
+  @override
+  String get builderBenchmarkRequired => 'Requires 1RM benchmark';
+
+  @override
+  String builderSampleBenchmarkLabel(String unit) {
+    return 'Preview 1RM ($unit)';
+  }
+
+  @override
+  String get programsEmpty =>
+      'Create your first Program across Strength, HIIT, Skill, Mobility, or Hybrid tracks.';
+
+  @override
+  String get filterAll => 'All';
 }

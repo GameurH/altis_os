@@ -939,6 +939,108 @@ abstract class AltisLocalizations {
   /// In en, this message translates to:
   /// **'Refresh & Retry'**
   String get publishRefreshAndRetryAction;
+
+  /// No description provided for @coachSignInRequiredNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with an active Club session to load and edit Coach Studio data.'**
+  String get coachSignInRequiredNotice;
+
+  /// No description provided for @coachReadOnlyProgramNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only view: your Club role cannot edit this Program.'**
+  String get coachReadOnlyProgramNotice;
+
+  /// No description provided for @rosterSelectGroupPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a Training Group to view and manage its roster.'**
+  String get rosterSelectGroupPrompt;
+
+  /// No description provided for @rosterNoMembersInGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'No members assigned to this Training Group yet.'**
+  String get rosterNoMembersInGroup;
+
+  /// No description provided for @rosterUnarchiveGroupAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore Group'**
+  String get rosterUnarchiveGroupAction;
+
+  /// Confirmation banner shown after sending a Club invite.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite sent to {email}.'**
+  String rosterInviteSuccess(String email);
+
+  /// No description provided for @builderNoProgramSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a Program to open the Weekly Block Builder.'**
+  String get builderNoProgramSelected;
+
+  /// No description provided for @builderAddWeekAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Week'**
+  String get builderAddWeekAction;
+
+  /// No description provided for @builderAddItemAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Exercise'**
+  String get builderAddItemAction;
+
+  /// No description provided for @builderWorkoutTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout title'**
+  String get builderWorkoutTitleLabel;
+
+  /// No description provided for @builderEstimatedMinutesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated minutes'**
+  String get builderEstimatedMinutesLabel;
+
+  /// No description provided for @builderCoachBriefLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Coach brief'**
+  String get builderCoachBriefLabel;
+
+  /// No description provided for @builderScaledBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Scaled'**
+  String get builderScaledBadge;
+
+  /// No description provided for @builderBenchmarkRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Requires 1RM benchmark'**
+  String get builderBenchmarkRequired;
+
+  /// Label for sample 1RM benchmark input in the live tier preview panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview 1RM ({unit})'**
+  String builderSampleBenchmarkLabel(String unit);
+
+  /// No description provided for @programsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your first Program across Strength, HIIT, Skill, Mobility, or Hybrid tracks.'**
+  String get programsEmpty;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
 }
 
 class _AltisLocalizationsDelegate

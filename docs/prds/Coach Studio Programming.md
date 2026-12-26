@@ -5,6 +5,14 @@ status: active
 updated: 2026-12-26
 code_refs:
   - apps/altis_coach/lib/main.dart
+  - apps/altis_coach/lib/app/router.dart
+  - apps/altis_coach/lib/features/shared/coach_formatting.dart
+  - apps/altis_coach/lib/features/roster/roster_screen.dart
+  - apps/altis_coach/lib/features/exercises/exercise_library_screen.dart
+  - apps/altis_coach/lib/features/programs/programs_screen.dart
+  - apps/altis_coach/lib/features/programs/week_builder_screen.dart
+  - apps/altis_coach/lib/features/programs/block_item_editor_dialog.dart
+  - apps/altis_coach/lib/features/programs/tier_preview_panel.dart
   - packages/modules/altis_programs/lib/altis_programs.dart
   - packages/modules/altis_programs/lib/src/program_models.dart
   - packages/modules/altis_programs/lib/src/program_repository.dart

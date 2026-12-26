@@ -1,7 +1,7 @@
 ---
 title: Wire altis_coach Group Publishing flow & verify M02 Publish-to-Drift E2E gate
 area: COACH
-status: next
+status: now
 rank: 260
 needs:
   - DATA-3
