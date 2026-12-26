@@ -68,7 +68,7 @@ values
     'periodized_hybrid',
     '6-Week Strength + Engine Base',
     'Concurrent lower/upper strength wave paired with aerobic EMOM and mobility cooldown.',
-    false,
+    true,
     'published'
   ),
   (
@@ -146,7 +146,7 @@ values
     0,
     'pct_1rm',
     '{"schema_v": 1, "sets": 4, "reps_min": 5, "reps_max": 5, "pct_1rm": 0.80, "target_rpe": 8.0}'::jsonb,
-    '{"foundations": {"schema_v": 1, "sets": 3, "reps_min": 8, "reps_max": 8, "target_rpe": 7.0}}'::jsonb,
+    '{"foundations": {"schema_v": 1, "prescription_type": "rpe_rir", "sets": 3, "reps_min": 8, "reps_max": 8, "target_rpe": 7.0}}'::jsonb,
     150,
     '31X0'
   ),

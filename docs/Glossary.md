@@ -5,6 +5,7 @@ status: active
 updated: 2026-12-26
 code_refs:
   - packages/altis_core/lib/src/domain/enums.dart
+  - packages/altis_core/lib/src/domain/entities.dart
   - supabase/migrations/20261226000001_initial_schema.sql
 related:
   - docs/Context Brief.md
@@ -36,6 +37,6 @@ Coaching terminology, strength metrics, and multi-tenant data concepts overlap e
 - Update this glossary in the same change whenever a new domain entity or enum value is introduced.
 
 ## Where
-- Pure-Dart enums and entity definitions: `packages/altis_core/lib/src/domain/enums.dart`
+- Pure-Dart enums and entity definitions: `packages/altis_core/lib/src/domain/enums.dart`, `packages/altis_core/lib/src/domain/entities.dart`
 - Authoritative SQL tables and `CHECK` constraints: `supabase/migrations/20261226000001_initial_schema.sql`
 - Localization ARB terminology: `packages/altis_ui/lib/l10n/app_en.arb`

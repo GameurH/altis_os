@@ -1,9 +1,11 @@
 import 'package:meta/meta.dart';
 
 import '../domain/enums.dart';
+import '../domain/json_validation.dart';
 
 /// Polymorphic prescription contract stored in `block_items.prescription` JSONB.
-/// Every variant embeds `schema_v` for forward-compatible schema evolution.
+/// Every variant embeds `schema_v`, enforces strict key allow-lists, and validates
+/// bounds at runtime (not debug-only asserts).
 @immutable
 sealed class Prescription {
   const Prescription({this.schemaVersion = 1});
@@ -17,7 +19,7 @@ sealed class Prescription {
     PrescriptionType type,
     Map<String, Object?> json,
   ) {
-    final version = _requireInt(json, 'schema_v');
+    final version = JsonValidation.reqInt(json, 'schema_v');
     if (version != 1) {
       throw FormatException('Unsupported prescription schema_v: $version');
     }
@@ -43,6 +45,15 @@ final class LoadRepsPrescription extends Prescription {
     super.schemaVersion,
   }) : assert(sets > 0 && repsMin > 0 && repsMax >= repsMin);
 
+  static const Set<String> allowedKeys = {
+    'schema_v',
+    'sets',
+    'reps_min',
+    'reps_max',
+    'target_load',
+    'unit',
+  };
+
   final int sets;
   final int repsMin;
   final int repsMax;
@@ -62,15 +73,26 @@ final class LoadRepsPrescription extends Prescription {
     'unit': unit.wireValue,
   };
 
-  static LoadRepsPrescription fromJson(Map<String, Object?> json) =>
-      LoadRepsPrescription(
-        schemaVersion: _requireInt(json, 'schema_v'),
-        sets: _requireInt(json, 'sets'),
-        repsMin: _requireInt(json, 'reps_min'),
-        repsMax: _requireInt(json, 'reps_max'),
-        targetLoad: _optionalDouble(json, 'target_load'),
-        unit: json['unit'] == 'lb' ? WeightUnit.lb : WeightUnit.kg,
-      );
+  static LoadRepsPrescription fromJson(Map<String, Object?> json) {
+    JsonValidation.rejectUnknownKeys(json, allowedKeys, 'LoadRepsPrescription');
+    final sets = JsonValidation.reqInt(json, 'sets', min: 1);
+    final repsMin = JsonValidation.reqInt(json, 'reps_min', min: 1);
+    final repsMax = JsonValidation.reqInt(json, 'reps_max', min: repsMin);
+    final targetLoad = JsonValidation.optDouble(
+      json,
+      'target_load',
+      min: 0,
+      exclusiveMin: true,
+    );
+    return LoadRepsPrescription(
+      schemaVersion: JsonValidation.reqInt(json, 'schema_v', min: 1, max: 1),
+      sets: sets,
+      repsMin: repsMin,
+      repsMax: repsMax,
+      targetLoad: targetLoad,
+      unit: JsonValidation.parseWeightUnit(json),
+    );
+  }
 }
 
 final class Pct1RmPrescription extends Prescription {
@@ -81,7 +103,16 @@ final class Pct1RmPrescription extends Prescription {
     required this.pct1rm,
     this.targetRpe,
     super.schemaVersion,
-  }) : assert(pct1rm > 0 && pct1rm <= 1.25);
+  }) : assert(sets > 0 && repsMin > 0 && repsMax >= repsMin && pct1rm > 0);
+
+  static const Set<String> allowedKeys = {
+    'schema_v',
+    'sets',
+    'reps_min',
+    'reps_max',
+    'pct_1rm',
+    'target_rpe',
+  };
 
   final int sets;
   final int repsMin;
@@ -102,15 +133,26 @@ final class Pct1RmPrescription extends Prescription {
     if (targetRpe != null) 'target_rpe': targetRpe,
   };
 
-  static Pct1RmPrescription fromJson(Map<String, Object?> json) =>
-      Pct1RmPrescription(
-        schemaVersion: _requireInt(json, 'schema_v'),
-        sets: _requireInt(json, 'sets'),
-        repsMin: _requireInt(json, 'reps_min'),
-        repsMax: _requireInt(json, 'reps_max'),
-        pct1rm: _requireDouble(json, 'pct_1rm'),
-        targetRpe: _optionalDouble(json, 'target_rpe'),
-      );
+  static Pct1RmPrescription fromJson(Map<String, Object?> json) {
+    JsonValidation.rejectUnknownKeys(json, allowedKeys, 'Pct1RmPrescription');
+    final sets = JsonValidation.reqInt(json, 'sets', min: 1);
+    final repsMin = JsonValidation.reqInt(json, 'reps_min', min: 1);
+    final repsMax = JsonValidation.reqInt(json, 'reps_max', min: repsMin);
+    return Pct1RmPrescription(
+      schemaVersion: JsonValidation.reqInt(json, 'schema_v', min: 1, max: 1),
+      sets: sets,
+      repsMin: repsMin,
+      repsMax: repsMax,
+      pct1rm: JsonValidation.reqDouble(
+        json,
+        'pct_1rm',
+        min: 0,
+        max: 1.25,
+        exclusiveMin: true,
+      ),
+      targetRpe: JsonValidation.optDouble(json, 'target_rpe', min: 1, max: 10),
+    );
+  }
 }
 
 final class RpeRirPrescription extends Prescription {
@@ -121,7 +163,16 @@ final class RpeRirPrescription extends Prescription {
     required this.targetRpe,
     this.targetRir,
     super.schemaVersion,
-  }) : assert(targetRpe >= 1.0 && targetRpe <= 10.0);
+  }) : assert(sets > 0 && repsMin > 0 && repsMax >= repsMin);
+
+  static const Set<String> allowedKeys = {
+    'schema_v',
+    'sets',
+    'reps_min',
+    'reps_max',
+    'target_rpe',
+    'target_rir',
+  };
 
   final int sets;
   final int repsMin;
@@ -142,15 +193,20 @@ final class RpeRirPrescription extends Prescription {
     if (targetRir != null) 'target_rir': targetRir,
   };
 
-  static RpeRirPrescription fromJson(Map<String, Object?> json) =>
-      RpeRirPrescription(
-        schemaVersion: _requireInt(json, 'schema_v'),
-        sets: _requireInt(json, 'sets'),
-        repsMin: _requireInt(json, 'reps_min'),
-        repsMax: _requireInt(json, 'reps_max'),
-        targetRpe: _requireDouble(json, 'target_rpe'),
-        targetRir: _optionalInt(json, 'target_rir'),
-      );
+  static RpeRirPrescription fromJson(Map<String, Object?> json) {
+    JsonValidation.rejectUnknownKeys(json, allowedKeys, 'RpeRirPrescription');
+    final sets = JsonValidation.reqInt(json, 'sets', min: 1);
+    final repsMin = JsonValidation.reqInt(json, 'reps_min', min: 1);
+    final repsMax = JsonValidation.reqInt(json, 'reps_max', min: repsMin);
+    return RpeRirPrescription(
+      schemaVersion: JsonValidation.reqInt(json, 'schema_v', min: 1, max: 1),
+      sets: sets,
+      repsMin: repsMin,
+      repsMax: repsMax,
+      targetRpe: JsonValidation.reqDouble(json, 'target_rpe', min: 1, max: 10),
+      targetRir: JsonValidation.optInt(json, 'target_rir', min: 0, max: 10),
+    );
+  }
 }
 
 final class TimeIntervalPrescription extends Prescription {
@@ -162,6 +218,15 @@ final class TimeIntervalPrescription extends Prescription {
     this.targetWatts,
     super.schemaVersion,
   }) : assert(rounds > 0 && workSeconds > 0 && restSeconds >= 0);
+
+  static const Set<String> allowedKeys = {
+    'schema_v',
+    'rounds',
+    'work_sec',
+    'rest_sec',
+    'target_calories',
+    'target_watts',
+  };
 
   final int rounds;
   final int workSeconds;
@@ -182,15 +247,21 @@ final class TimeIntervalPrescription extends Prescription {
     if (targetWatts != null) 'target_watts': targetWatts,
   };
 
-  static TimeIntervalPrescription fromJson(Map<String, Object?> json) =>
-      TimeIntervalPrescription(
-        schemaVersion: _requireInt(json, 'schema_v'),
-        rounds: _requireInt(json, 'rounds'),
-        workSeconds: _requireInt(json, 'work_sec'),
-        restSeconds: _requireInt(json, 'rest_sec'),
-        targetCalories: _optionalInt(json, 'target_calories'),
-        targetWatts: _optionalInt(json, 'target_watts'),
-      );
+  static TimeIntervalPrescription fromJson(Map<String, Object?> json) {
+    JsonValidation.rejectUnknownKeys(
+      json,
+      allowedKeys,
+      'TimeIntervalPrescription',
+    );
+    return TimeIntervalPrescription(
+      schemaVersion: JsonValidation.reqInt(json, 'schema_v', min: 1, max: 1),
+      rounds: JsonValidation.reqInt(json, 'rounds', min: 1),
+      workSeconds: JsonValidation.reqInt(json, 'work_sec', min: 1),
+      restSeconds: JsonValidation.reqInt(json, 'rest_sec', min: 0),
+      targetCalories: JsonValidation.optInt(json, 'target_calories', min: 1),
+      targetWatts: JsonValidation.optInt(json, 'target_watts', min: 1),
+    );
+  }
 }
 
 final class DistancePacePrescription extends Prescription {
@@ -200,6 +271,13 @@ final class DistancePacePrescription extends Prescription {
     this.targetPaceSecPer500m,
     super.schemaVersion,
   }) : assert(intervals > 0 && distanceMeters > 0);
+
+  static const Set<String> allowedKeys = {
+    'schema_v',
+    'intervals',
+    'distance_m',
+    'target_pace_sec_500m',
+  };
 
   final int intervals;
   final double distanceMeters;
@@ -217,13 +295,29 @@ final class DistancePacePrescription extends Prescription {
       'target_pace_sec_500m': targetPaceSecPer500m,
   };
 
-  static DistancePacePrescription fromJson(Map<String, Object?> json) =>
-      DistancePacePrescription(
-        schemaVersion: _requireInt(json, 'schema_v'),
-        intervals: _requireInt(json, 'intervals'),
-        distanceMeters: _requireDouble(json, 'distance_m'),
-        targetPaceSecPer500m: _optionalDouble(json, 'target_pace_sec_500m'),
-      );
+  static DistancePacePrescription fromJson(Map<String, Object?> json) {
+    JsonValidation.rejectUnknownKeys(
+      json,
+      allowedKeys,
+      'DistancePacePrescription',
+    );
+    return DistancePacePrescription(
+      schemaVersion: JsonValidation.reqInt(json, 'schema_v', min: 1, max: 1),
+      intervals: JsonValidation.reqInt(json, 'intervals', min: 1),
+      distanceMeters: JsonValidation.reqDouble(
+        json,
+        'distance_m',
+        min: 0,
+        exclusiveMin: true,
+      ),
+      targetPaceSecPer500m: JsonValidation.optDouble(
+        json,
+        'target_pace_sec_500m',
+        min: 0,
+        exclusiveMin: true,
+      ),
+    );
+  }
 }
 
 final class HoldBreathPrescription extends Prescription {
@@ -234,6 +328,14 @@ final class HoldBreathPrescription extends Prescription {
     this.breathCadence,
     super.schemaVersion,
   }) : assert(sets > 0 && holdSeconds > 0);
+
+  static const Set<String> allowedKeys = {
+    'schema_v',
+    'sets',
+    'hold_sec',
+    'unilateral',
+    'breath_cadence',
+  };
 
   final int sets;
   final int holdSeconds;
@@ -252,14 +354,24 @@ final class HoldBreathPrescription extends Prescription {
     if (breathCadence != null) 'breath_cadence': breathCadence,
   };
 
-  static HoldBreathPrescription fromJson(Map<String, Object?> json) =>
-      HoldBreathPrescription(
-        schemaVersion: _requireInt(json, 'schema_v'),
-        sets: _requireInt(json, 'sets'),
-        holdSeconds: _requireInt(json, 'hold_sec'),
-        unilateral: json['unilateral'] == true,
-        breathCadence: json['breath_cadence'] as String?,
-      );
+  static HoldBreathPrescription fromJson(Map<String, Object?> json) {
+    JsonValidation.rejectUnknownKeys(
+      json,
+      allowedKeys,
+      'HoldBreathPrescription',
+    );
+    return HoldBreathPrescription(
+      schemaVersion: JsonValidation.reqInt(json, 'schema_v', min: 1, max: 1),
+      sets: JsonValidation.reqInt(json, 'sets', min: 1),
+      holdSeconds: JsonValidation.reqInt(json, 'hold_sec', min: 1),
+      unilateral: JsonValidation.optBool(json, 'unilateral'),
+      breathCadence: JsonValidation.optStr(
+        json,
+        'breath_cadence',
+        allowEmpty: false,
+      ),
+    );
+  }
 }
 
 final class DrillQualityPrescription extends Prescription {
@@ -269,6 +381,13 @@ final class DrillQualityPrescription extends Prescription {
     required this.focusCue,
     super.schemaVersion,
   }) : assert(sets > 0 && attemptsPerSet > 0);
+
+  static const Set<String> allowedKeys = {
+    'schema_v',
+    'sets',
+    'attempts_per_set',
+    'focus_cue',
+  };
 
   final int sets;
   final int attemptsPerSet;
@@ -285,33 +404,17 @@ final class DrillQualityPrescription extends Prescription {
     'focus_cue': focusCue,
   };
 
-  static DrillQualityPrescription fromJson(Map<String, Object?> json) =>
-      DrillQualityPrescription(
-        schemaVersion: _requireInt(json, 'schema_v'),
-        sets: _requireInt(json, 'sets'),
-        attemptsPerSet: _requireInt(json, 'attempts_per_set'),
-        focusCue: (json['focus_cue'] as String?) ?? '',
-      );
-}
-
-int _requireInt(Map<String, Object?> json, String key) {
-  final value = json[key];
-  if (value is num) return value.toInt();
-  throw FormatException('Missing or invalid int key "$key"');
-}
-
-int? _optionalInt(Map<String, Object?> json, String key) {
-  final value = json[key];
-  return value is num ? value.toInt() : null;
-}
-
-double _requireDouble(Map<String, Object?> json, String key) {
-  final value = json[key];
-  if (value is num) return value.toDouble();
-  throw FormatException('Missing or invalid double key "$key"');
-}
-
-double? _optionalDouble(Map<String, Object?> json, String key) {
-  final value = json[key];
-  return value is num ? value.toDouble() : null;
+  static DrillQualityPrescription fromJson(Map<String, Object?> json) {
+    JsonValidation.rejectUnknownKeys(
+      json,
+      allowedKeys,
+      'DrillQualityPrescription',
+    );
+    return DrillQualityPrescription(
+      schemaVersion: JsonValidation.reqInt(json, 'schema_v', min: 1, max: 1),
+      sets: JsonValidation.reqInt(json, 'sets', min: 1),
+      attemptsPerSet: JsonValidation.reqInt(json, 'attempts_per_set', min: 1),
+      focusCue: JsonValidation.optStr(json, 'focus_cue') ?? '',
+    );
+  }
 }
