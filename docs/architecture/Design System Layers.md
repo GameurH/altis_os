@@ -6,8 +6,12 @@ updated: 2026-12-26
 code_refs:
   - packages/altis_ui/lib/src/tokens/altis_tokens.dart
   - packages/altis_ui/lib/src/theme/altis_theme.dart
+  - packages/altis_ui/lib/src/primitives/altis_action_button.dart
   - packages/altis_ui/lib/src/primitives/altis_metric_stepper.dart
+  - packages/altis_ui/lib/src/primitives/altis_tier_pill.dart
   - packages/altis_ui/lib/src/components/non_medical_banner.dart
+  - packages/altis_ui/l10n.yaml
+  - packages/altis_ui/lib/l10n/app_en.arb
 related:
   - docs/adrs/005-altis-ui-design-system-layers.md
   - docs/prds/Athlete Gym-Floor Runner.md

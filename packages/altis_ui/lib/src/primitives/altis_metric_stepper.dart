@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/generated/altis_localizations.dart';
 import '../tokens/altis_tokens.dart';
 
 /// Layer 2 Primitive: >=48dp sweaty-hand metric stepper for rapid <=2-tap gym-floor logging.
@@ -10,19 +11,31 @@ class AltisMetricStepper extends StatelessWidget {
     required this.valueText,
     required this.onDecrement,
     required this.onIncrement,
+    this.decrementTooltip,
+    this.incrementTooltip,
   });
 
   final String label;
   final String valueText;
   final VoidCallback onDecrement;
   final VoidCallback onIncrement;
+  final String? decrementTooltip;
+  final String? incrementTooltip;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AltisLocalizations.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+    final resolvedDecrement =
+        decrementTooltip ?? l10n?.metricDecrease(label) ?? 'Decrease $label';
+    final resolvedIncrement =
+        incrementTooltip ?? l10n?.metricIncrease(label) ?? 'Increase $label';
+
     return Container(
       padding: const EdgeInsets.all(AltisTokens.spaceSm),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
+        color: colorScheme.surface,
+        border: Border.all(color: colorScheme.outline),
         borderRadius: BorderRadius.circular(AltisTokens.radiusMd),
       ),
       child: Row(
@@ -34,7 +47,7 @@ class AltisMetricStepper extends StatelessWidget {
               minHeight: AltisTokens.minTapTarget,
             ),
             child: IconButton(
-              tooltip: 'Decrease $label',
+              tooltip: resolvedDecrement,
               onPressed: onDecrement,
               icon: const Icon(Icons.remove),
             ),
@@ -57,7 +70,7 @@ class AltisMetricStepper extends StatelessWidget {
               minHeight: AltisTokens.minTapTarget,
             ),
             child: IconButton(
-              tooltip: 'Increase $label',
+              tooltip: resolvedIncrement,
               onPressed: onIncrement,
               icon: const Icon(Icons.add),
             ),

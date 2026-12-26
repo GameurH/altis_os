@@ -1,7 +1,7 @@
 ---
 title: Establish altis_ui design tokens, gym-floor themes & accessible metric primitives
 area: UI
-status: next
+status: done
 rank: 170
 needs:
   - OPS-1

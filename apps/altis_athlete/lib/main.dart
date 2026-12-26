@@ -21,7 +21,10 @@ class AltisAthleteApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: 'ALTIS Athlete',
+      onGenerateTitle: (context) =>
+          AltisLocalizations.of(context)?.appTitleAthlete ?? 'ALTIS Athlete',
+      localizationsDelegates: AltisLocalizations.localizationsDelegates,
+      supportedLocales: AltisLocalizations.supportedLocales,
       theme: AltisTheme.dark(),
       routerConfig: _router,
     );
@@ -33,8 +36,11 @@ class _AthleteHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final title =
+        AltisLocalizations.of(context)?.athleteGymFloorTitle ??
+        'ALTIS Athlete — Gym Floor';
     return Scaffold(
-      appBar: AppBar(title: const Text('ALTIS Athlete — Gym Floor')),
+      appBar: AppBar(title: Text(title)),
       body: const Padding(
         padding: EdgeInsets.all(AltisTokens.spaceMd),
         child: Column(
