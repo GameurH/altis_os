@@ -29,6 +29,28 @@ final class _FakeAuthRepo implements AuthSessionRepository {
   AuthTokens? currentSession() => _session;
 
   @override
+  Future<Result<AuthTokens>> signInWithPassword({
+    required String email,
+    required String password,
+  }) async {
+    if (password == 'wrong') {
+      return const Err(
+        AuthorizationFailure(
+          'Invalid login credentials',
+          code: 'INVALID_CREDENTIALS',
+        ),
+      );
+    }
+    final tokens = AuthTokens(
+      accessToken: 'jwt-signed-in',
+      userId: _context.userId,
+      email: email,
+    );
+    _session = tokens;
+    return Ok(tokens);
+  }
+
+  @override
   Future<Result<ClubSessionContext>> hydrateClubContext({
     required AuthTokens session,
     String? preferredClubId,
@@ -1280,6 +1302,85 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Permission Required'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Unauthenticated Coach Studio sign-in dialog validates errors, loads roster, signs out, and fits compact viewport',
+    (tester) async {
+      addTearDown(tester.view.reset);
+      await coachDi.reset();
+      const ctx = ClubSessionContext(
+        userId: _coachId,
+        clubId: _clubId,
+        role: ClubRole.headCoach,
+        assignedGroupIds: <String>{},
+      );
+      configureCoachDependencies(
+        envConfig: SupabaseEnvConfig.validated(
+          url: 'http://127.0.0.1:54321',
+          publishableKey: 'sb_publishable_local_test',
+        ),
+        authRepository: _FakeAuthRepo(ctx, null),
+        inviteGateway: _FakeInviteGateway(),
+        clubRosterRepository: _FakeClubRosterRepo(),
+        exerciseLibraryRepository: _FakeExerciseRepo(),
+        programAuthoringRepository: _FakeProgramRepo(),
+        programPublishGateway: _FakeProgramPublishGateway(),
+      );
+
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.physicalSize = const Size(1280, 900);
+      await tester.pumpWidget(const AltisCoachApp());
+      await tester.pumpAndSettle();
+
+      // Banner Sign In CTA is visible while unauthenticated
+      expect(find.text('Sign In'), findsOneWidget);
+
+      await tester.tap(find.text('Sign In'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sign In to ALTIS'), findsOneWidget);
+
+      // Invalid password shows inline error inside dialog
+      final fields = find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(fields.at(0), 'coach@altis.club');
+      await tester.enterText(fields.at(1), 'wrong');
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Sign In'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Invalid login credentials'), findsOneWidget);
+
+      // Valid password closes dialog and loads club roster
+      await tester.enterText(fields.at(1), 'ValidPass123!');
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Sign In'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text('ALTIS HQ Club'), findsAtLeastNWidgets(1));
+      expect(find.text('Competition Squad'), findsOneWidget);
+      expect(find.byTooltip('Sign Out'), findsOneWidget);
+
+      // Sign Out returns banner and clears authenticated club subtitle
+      await tester.tap(find.byTooltip('Sign Out'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sign In'), findsOneWidget);
+
+      // Compact viewport while unauthenticated has zero overflow
+      tester.view.physicalSize = const Size(390, 844);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
     },
   );
 }

@@ -1030,6 +1030,36 @@ abstract class AltisLocalizations {
   /// **'Preview 1RM ({unit})'**
   String builderSampleBenchmarkLabel(String unit);
 
+  /// No description provided for @authSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In to ALTIS'**
+  String get authSignInTitle;
+
+  /// No description provided for @authSignInAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In'**
+  String get authSignInAction;
+
+  /// No description provided for @authSignOutAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign Out'**
+  String get authSignOutAction;
+
+  /// No description provided for @authEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get authEmailLabel;
+
+  /// No description provided for @authPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get authPasswordLabel;
+
   /// No description provided for @programsEmpty.
   ///
   /// In en, this message translates to:
