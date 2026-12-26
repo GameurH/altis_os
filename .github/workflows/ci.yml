@@ -82,8 +82,10 @@ jobs:
 
       - name: Set up Supabase CLI
         uses: supabase/setup-cli@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          version: latest
+          version: 3.8.0
 
       - name: Start local Supabase stack
         run: supabase start
@@ -94,5 +96,20 @@ jobs:
       - name: Run pgTAP RLS multi-tenant isolation tests
         run: supabase test db
 
-      - name: Run Supabase DB advisors (security & performance)
-        run: supabase db advisors --local || echo "::warning::Review Supabase DB advisors output in DATA-1/DATA-2"
+      - name: Run Supabase DB advisors (strict zero-ERROR/WARN gate)
+        run: |
+          set -euo pipefail
+          ADVISORS_ERR="$(mktemp)"
+          trap 'rm -f "$ADVISORS_ERR"' EXIT
+          ADVISORS_JSON="$(supabase db advisors --local 2>"$ADVISORS_ERR")"
+          cat "$ADVISORS_ERR" >&2
+          echo "$ADVISORS_JSON"
+          if [ -z "${ADVISORS_JSON//[[:space:]]/}" ]; then
+            grep -qi 'No issues found' "$ADVISORS_ERR"
+          else
+            echo "$ADVISORS_JSON" | jq -e '
+              type == "array" and
+              ([.[] | select((.level // "" | ascii_upcase) | IN("ERROR", "WARN", "WARNING"))] | length == 0)
+            ' >/dev/null
+          fi
+          echo "OK: supabase db advisors reported 0 ERROR/WARN findings."
