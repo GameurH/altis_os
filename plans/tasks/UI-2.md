@@ -1,7 +1,7 @@
 ---
 title: Add Coach Studio altis_ui components and ARB localization catalog
 area: UI
-status: next
+status: now
 rank: 240
 needs:
   - COACH-1

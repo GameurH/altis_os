@@ -422,6 +422,142 @@ void main() {
       );
     },
   );
+
+  test(
+    'WatermarkDeltaPuller hydrates nested blocks, items, scaling variants & category offline',
+    () async {
+      final db = AltisLocalDatabase.inMemory();
+      addTearDown(db.close);
+      final config = SupabaseEnvConfig.validated(
+        url: 'http://127.0.0.1:54321',
+        publishableKey: 'sb_publishable_local_dev',
+      );
+      var callVersion = 1;
+      final fakeHttp = _FakeHttpTransport(({
+        required method,
+        required uri,
+        required headers,
+        body,
+      }) async {
+        if (uri.path.endsWith('/workout_templates')) {
+          expect(
+            uri.queryParameters['select'],
+            WatermarkDeltaPuller.hydratedWorkoutSelect,
+          );
+          final updatedAt = callVersion == 1
+              ? '2026-12-26T12:00:00Z'
+              : '2026-12-26T12:30:00Z';
+          return HttpResponseData(
+            statusCode: 200,
+            body: jsonEncode([
+              {
+                'id': '01940000-0000-7000-8000-000000002201',
+                'club_id': 'club-1',
+                'program_week_id': 'pw-1',
+                'day_of_week': 1,
+                'title': 'Hybrid Mobility Session v$callVersion',
+                'estimated_minutes': 50,
+                'coach_brief': 'Move smoothly',
+                'version': callVersion,
+                'updated_at': updatedAt,
+                'program_weeks': {
+                  'id': 'pw-1',
+                  'program_id': 'prog-1',
+                  'week_number': 1,
+                  'phase_label': 'Base',
+                  'deload_factor': 1.0,
+                  'programs': {
+                    'id': 'prog-1',
+                    'category': 'mobility_recovery',
+                    'title': 'Recovery Track',
+                    'status': 'published',
+                    'requires_non_medical_ack': true,
+                    'version': callVersion,
+                  },
+                },
+                'workout_blocks': [
+                  {
+                    'id': 'blk-1',
+                    'club_id': 'club-1',
+                    'workout_template_id':
+                        '01940000-0000-7000-8000-000000002201',
+                    'position': 0,
+                    'block_type': 'mobility_flow',
+                    'title': 'Hip Flow',
+                    'scaling_overrides': <String, Object?>{},
+                    'notes': '',
+                    'block_items': [
+                      {
+                        'id': 'item-1',
+                        'club_id': 'club-1',
+                        'workout_block_id': 'blk-1',
+                        'exercise_id': 'ex-mob',
+                        'position': 0,
+                        'prescription_type': 'hold_breath',
+                        'prescription': {
+                          'schema_v': 1,
+                          'sets': 2,
+                          'hold_sec': 60,
+                          'unilateral': true,
+                          'breath_cadence': '4-2-6',
+                        },
+                        'scaling_variants': {
+                          'foundations': {'schema_v': 1, 'hold_sec': 45},
+                        },
+                      },
+                    ],
+                  },
+                ],
+              },
+            ]),
+          );
+        }
+        return const HttpResponseData(statusCode: 200, body: '[]');
+      });
+
+      final puller = WatermarkDeltaPuller(
+        database: db,
+        config: config,
+        accessTokenProvider: () => 'jwt-ath',
+        transport: fakeHttp,
+      );
+
+      final first = await puller.pullClubDeltas(
+        clubId: 'club-1',
+        athleteId: 'ath-1',
+      );
+      expect((first as Ok<int>).value, 1);
+
+      final cachedV1 = await db.getCachedWorkoutTemplates('club-1');
+      expect(cachedV1, hasLength(1));
+      expect(cachedV1.single.category, ProgramCategory.mobilityRecovery);
+      expect(cachedV1.single.requiresNonMedicalBoundary, isTrue);
+      expect(cachedV1.single.blocks.single.items, hasLength(1));
+      expect(
+        cachedV1.single.blocks.single.items.single.scalingVariants,
+        contains(ScalingTier.foundations),
+      );
+      expect(
+        await db.getWatermark('workout_templates', 'club-1'),
+        DateTime.utc(2026, 12, 26, 12, 0),
+      );
+
+      // Re-pull after server publish bumps version & updated_at.
+      callVersion = 2;
+      final second = await puller.pullClubDeltas(
+        clubId: 'club-1',
+        athleteId: 'ath-1',
+      );
+      expect((second as Ok<int>).value, 1);
+      final cachedV2 = await db.getCachedWorkoutTemplates('club-1');
+      expect(cachedV2.single.version, 2);
+      expect(cachedV2.single.title, 'Hybrid Mobility Session v2');
+      expect(
+        await db.getWatermark('workout_templates', 'club-1'),
+        DateTime.utc(2026, 12, 26, 12, 30),
+      );
+    },
+  );
 }
 
 final class _CapturingTransport implements SyncTransport {

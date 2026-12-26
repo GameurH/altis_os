@@ -204,11 +204,16 @@ final class AltisLocalDatabase extends GeneratedDatabase {
   // Cached Programs, Exercises & Benchmarks
   // -------------------------------------------------------------------------
   Future<void> upsertCachedWorkout(Map<String, Object?> row) async {
-    final id = row['id']! as String;
-    final clubId = row['club_id']! as String;
-    final weekId = row['program_week_id'] as String?;
-    final title = (row['title'] as String?) ?? '';
-    final updatedAt = row['updated_at']! as String;
+    final id = _reqNonEmptyString(row, 'id');
+    final clubId = _reqNonEmptyString(row, 'club_id');
+    final rawWeekId = row['program_week_id'];
+    if (rawWeekId != null && rawWeekId is! String) {
+      throw const FormatException('Invalid string key "program_week_id"');
+    }
+    final weekId = rawWeekId as String?;
+    final rawTitle = row['title'];
+    final title = rawTitle is String ? rawTitle : '';
+    final updatedAt = _normalizeUtcIso(_reqNonEmptyString(row, 'updated_at'));
     await customStatement(
       '''
       INSERT INTO cached_workouts (id, club_id, program_week_id, title, payload_json, updated_at)
@@ -233,12 +238,25 @@ final class AltisLocalDatabase extends GeneratedDatabase {
     return rows.map((r) => _decodeMap(r.read<String>('payload_json'))).toList();
   }
 
+  /// Decodes cached hydrated `workout_templates` (including nested blocks,
+  /// items, scaling variants, and normalized program category) for offline execution.
+  Future<List<WorkoutTemplate>> getCachedWorkoutTemplates(String clubId) async {
+    final rows = await getCachedWorkouts(clubId);
+    return rows.map(WorkoutTemplate.fromJson).toList(growable: false);
+  }
+
   Future<void> upsertCachedExercise(Map<String, Object?> row) async {
-    final id = row['id']! as String;
-    final clubId = row['club_id'] as String?;
-    final name = (row['name'] as String?) ?? '';
-    final pattern = (row['movement_pattern'] as String?) ?? '';
-    final updatedAt = row['updated_at']! as String;
+    final id = _reqNonEmptyString(row, 'id');
+    final rawClubId = row['club_id'];
+    if (rawClubId != null && rawClubId is! String) {
+      throw const FormatException('Invalid string key "club_id"');
+    }
+    final clubId = rawClubId as String?;
+    final rawName = row['name'];
+    final name = rawName is String ? rawName : '';
+    final rawPattern = row['movement_pattern'];
+    final pattern = rawPattern is String ? rawPattern : '';
+    final updatedAt = _normalizeUtcIso(_reqNonEmptyString(row, 'updated_at'));
     await customStatement(
       '''
       INSERT INTO cached_exercises (id, club_id, name, movement_pattern, payload_json, updated_at)
@@ -695,7 +713,7 @@ final class AltisLocalDatabase extends GeneratedDatabase {
         last_pulled_at = excluded.last_pulled_at
       WHERE excluded.last_pulled_at > sync_watermarks.last_pulled_at
       ''',
-      [tableName, clubId, watermark.toUtc().toIso8601String()],
+      [tableName, clubId, _formatFixedUtcIso(watermark)],
     );
   }
 
@@ -719,4 +737,35 @@ Map<String, Object?> _decodeMap(String raw) {
     throw const FormatException('Expected JSON object stored in SQLite');
   }
   return decoded.map((key, value) => MapEntry(key.toString(), value));
+}
+
+String _reqNonEmptyString(Map<String, Object?> row, String key) {
+  final value = row[key];
+  if (value is String && value.trim().isNotEmpty) return value;
+  throw FormatException('Missing or invalid string key "$key"');
+}
+
+/// Formats UTC [DateTime] with fixed-width 6-digit fractional seconds so SQLite
+/// lexicographic TEXT comparisons preserve true chronological ordering.
+String _formatFixedUtcIso(DateTime value) {
+  final utc = value.toUtc();
+  final y = utc.year.toString().padLeft(4, '0');
+  final mo = utc.month.toString().padLeft(2, '0');
+  final d = utc.day.toString().padLeft(2, '0');
+  final h = utc.hour.toString().padLeft(2, '0');
+  final mi = utc.minute.toString().padLeft(2, '0');
+  final s = utc.second.toString().padLeft(2, '0');
+  final micros = (utc.millisecond * 1000 + utc.microsecond).toString().padLeft(
+    6,
+    '0',
+  );
+  return '$y-$mo-${d}T$h:$mi:$s.${micros}Z';
+}
+
+String _normalizeUtcIso(String raw) {
+  final parsed = DateTime.tryParse(raw);
+  if (parsed == null) {
+    throw FormatException('Invalid ISO-8601 timestamp: $raw');
+  }
+  return _formatFixedUtcIso(parsed);
 }

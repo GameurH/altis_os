@@ -13,6 +13,7 @@ void configureCoachDependencies({
   ClubRosterRepository? clubRosterRepository,
   ExerciseLibraryRepository? exerciseLibraryRepository,
   ProgramAuthoringRepository? programAuthoringRepository,
+  ProgramPublishGateway? programPublishGateway,
 }) {
   final config = envConfig ?? SupabaseEnvConfig.fromEnvironment();
   if (!coachDi.isRegistered<SupabaseEnvConfig>()) {
@@ -54,6 +55,13 @@ void configureCoachDependencies({
       () =>
           programAuthoringRepository ??
           SupabaseProgramAuthoringRepository(config: config),
+    );
+  }
+  if (!coachDi.isRegistered<ProgramPublishGateway>()) {
+    coachDi.registerLazySingleton<ProgramPublishGateway>(
+      () =>
+          programPublishGateway ??
+          SupabaseProgramPublishGateway(config: config),
     );
   }
   if (!coachDi.isRegistered<ClubWorkspaceController>()) {

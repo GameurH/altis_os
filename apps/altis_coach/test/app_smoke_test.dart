@@ -31,6 +31,7 @@ void main() {
     expect(coachDi.isRegistered<ClubWorkspaceController>(), isTrue);
     expect(coachDi.isRegistered<ExerciseLibraryController>(), isTrue);
     expect(coachDi.isRegistered<ProgramBuilderController>(), isTrue);
+    expect(coachDi.isRegistered<ProgramPublishGateway>(), isTrue);
 
     await tester.pumpWidget(const AltisCoachApp());
     await tester.pumpAndSettle();

@@ -9,10 +9,13 @@ code_refs:
   - packages/modules/altis_programs/lib/src/program_models.dart
   - packages/modules/altis_programs/lib/src/program_repository.dart
   - packages/modules/altis_programs/lib/src/program_builder_controller.dart
+  - packages/modules/altis_programs/lib/src/program_publish_gateway.dart
   - packages/modules/altis_club/lib/altis_club.dart
   - packages/modules/altis_club/lib/src/club_models.dart
   - packages/modules/altis_club/lib/src/club_repositories.dart
   - packages/modules/altis_club/lib/src/club_controllers.dart
+  - supabase/functions/publish-program-week/index.ts
+  - supabase/migrations/20261226000005_publish_program_week_rpc.sql
 related:
   - docs/Context Brief.md
   - docs/architecture/Polymorphic Workout Engine.md

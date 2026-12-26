@@ -1,7 +1,7 @@
 ---
 title: Implement publish-program-week Edge Function, atomic publish RPC & hydrated Drift delta pull
 area: DATA
-status: now
+status: done
 rank: 230
 needs:
   - COACH-2
