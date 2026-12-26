@@ -6,6 +6,9 @@ updated: 2026-12-26
 code_refs:
   - apps/altis_coach/lib/main.dart
   - packages/modules/altis_programs/lib/altis_programs.dart
+  - packages/modules/altis_programs/lib/src/program_models.dart
+  - packages/modules/altis_programs/lib/src/program_repository.dart
+  - packages/modules/altis_programs/lib/src/program_builder_controller.dart
   - packages/modules/altis_club/lib/altis_club.dart
   - packages/modules/altis_club/lib/src/club_models.dart
   - packages/modules/altis_club/lib/src/club_repositories.dart
