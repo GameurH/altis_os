@@ -1,6 +1,7 @@
 import 'package:meta/meta.dart';
 
 import '../domain/enums.dart';
+import '../domain/json_validation.dart';
 
 /// Polymorphic logged set/round/drill/hold result stored in `set_logs.metrics` JSONB.
 @immutable
@@ -13,7 +14,7 @@ sealed class MetricResult {
   Map<String, Object?> toJson();
 
   static MetricResult fromJson(String resultType, Map<String, Object?> json) {
-    final version = (json['schema_v'] as num?)?.toInt();
+    final version = JsonValidation.reqInt(json, 'schema_v');
     if (version != 1) {
       throw FormatException('Unsupported metric schema_v: $version');
     }
@@ -37,6 +38,14 @@ final class StrengthSetResult extends MetricResult {
     super.schemaVersion,
   });
 
+  static const Set<String> allowedKeys = {
+    'schema_v',
+    'reps',
+    'load',
+    'unit',
+    'rpe',
+  };
+
   final int reps;
   final double load;
   final WeightUnit unit;
@@ -54,14 +63,16 @@ final class StrengthSetResult extends MetricResult {
     if (rpe != null) 'rpe': rpe,
   };
 
-  static StrengthSetResult fromJson(Map<String, Object?> json) =>
-      StrengthSetResult(
-        schemaVersion: (json['schema_v'] as num).toInt(),
-        reps: (json['reps'] as num).toInt(),
-        load: (json['load'] as num).toDouble(),
-        unit: json['unit'] == 'lb' ? WeightUnit.lb : WeightUnit.kg,
-        rpe: (json['rpe'] as num?)?.toDouble(),
-      );
+  static StrengthSetResult fromJson(Map<String, Object?> json) {
+    JsonValidation.rejectUnknownKeys(json, allowedKeys, 'StrengthSetResult');
+    return StrengthSetResult(
+      schemaVersion: JsonValidation.reqInt(json, 'schema_v', min: 1, max: 1),
+      reps: JsonValidation.reqInt(json, 'reps', min: 0),
+      load: JsonValidation.reqDouble(json, 'load', min: 0),
+      unit: JsonValidation.parseWeightUnit(json),
+      rpe: JsonValidation.optDouble(json, 'rpe', min: 1, max: 10),
+    );
+  }
 }
 
 final class ConditioningRoundResult extends MetricResult {
@@ -72,6 +83,14 @@ final class ConditioningRoundResult extends MetricResult {
     this.avgWatts,
     super.schemaVersion,
   });
+
+  static const Set<String> allowedKeys = {
+    'schema_v',
+    'elapsed_sec',
+    'reps',
+    'calories',
+    'avg_watts',
+  };
 
   final int elapsedSeconds;
   final int? repsCompleted;
@@ -90,14 +109,20 @@ final class ConditioningRoundResult extends MetricResult {
     if (avgWatts != null) 'avg_watts': avgWatts,
   };
 
-  static ConditioningRoundResult fromJson(Map<String, Object?> json) =>
-      ConditioningRoundResult(
-        schemaVersion: (json['schema_v'] as num).toInt(),
-        elapsedSeconds: (json['elapsed_sec'] as num).toInt(),
-        repsCompleted: (json['reps'] as num?)?.toInt(),
-        calories: (json['calories'] as num?)?.toInt(),
-        avgWatts: (json['avg_watts'] as num?)?.toInt(),
-      );
+  static ConditioningRoundResult fromJson(Map<String, Object?> json) {
+    JsonValidation.rejectUnknownKeys(
+      json,
+      allowedKeys,
+      'ConditioningRoundResult',
+    );
+    return ConditioningRoundResult(
+      schemaVersion: JsonValidation.reqInt(json, 'schema_v', min: 1, max: 1),
+      elapsedSeconds: JsonValidation.reqInt(json, 'elapsed_sec', min: 0),
+      repsCompleted: JsonValidation.optInt(json, 'reps', min: 0),
+      calories: JsonValidation.optInt(json, 'calories', min: 0),
+      avgWatts: JsonValidation.optInt(json, 'avg_watts', min: 0),
+    );
+  }
 }
 
 final class DistanceSplitResult extends MetricResult {
@@ -106,6 +131,12 @@ final class DistanceSplitResult extends MetricResult {
     required this.elapsedSeconds,
     super.schemaVersion,
   });
+
+  static const Set<String> allowedKeys = {
+    'schema_v',
+    'distance_m',
+    'elapsed_sec',
+  };
 
   final double distanceMeters;
   final double elapsedSeconds;
@@ -120,12 +151,24 @@ final class DistanceSplitResult extends MetricResult {
     'elapsed_sec': elapsedSeconds,
   };
 
-  static DistanceSplitResult fromJson(Map<String, Object?> json) =>
-      DistanceSplitResult(
-        schemaVersion: (json['schema_v'] as num).toInt(),
-        distanceMeters: (json['distance_m'] as num).toDouble(),
-        elapsedSeconds: (json['elapsed_sec'] as num).toDouble(),
-      );
+  static DistanceSplitResult fromJson(Map<String, Object?> json) {
+    JsonValidation.rejectUnknownKeys(json, allowedKeys, 'DistanceSplitResult');
+    return DistanceSplitResult(
+      schemaVersion: JsonValidation.reqInt(json, 'schema_v', min: 1, max: 1),
+      distanceMeters: JsonValidation.reqDouble(
+        json,
+        'distance_m',
+        min: 0,
+        exclusiveMin: true,
+      ),
+      elapsedSeconds: JsonValidation.reqDouble(
+        json,
+        'elapsed_sec',
+        min: 0,
+        exclusiveMin: true,
+      ),
+    );
+  }
 }
 
 final class SkillDrillResult extends MetricResult {
@@ -135,6 +178,13 @@ final class SkillDrillResult extends MetricResult {
     this.peakVelocityMs,
     super.schemaVersion,
   }) : assert(qualityRating >= 1 && qualityRating <= 5);
+
+  static const Set<String> allowedKeys = {
+    'schema_v',
+    'attempts',
+    'quality_rating',
+    'peak_velocity_ms',
+  };
 
   final int attempts;
   final int qualityRating;
@@ -151,13 +201,25 @@ final class SkillDrillResult extends MetricResult {
     if (peakVelocityMs != null) 'peak_velocity_ms': peakVelocityMs,
   };
 
-  static SkillDrillResult fromJson(Map<String, Object?> json) =>
-      SkillDrillResult(
-        schemaVersion: (json['schema_v'] as num).toInt(),
-        attempts: (json['attempts'] as num).toInt(),
-        qualityRating: (json['quality_rating'] as num).toInt(),
-        peakVelocityMs: (json['peak_velocity_ms'] as num?)?.toDouble(),
-      );
+  static SkillDrillResult fromJson(Map<String, Object?> json) {
+    JsonValidation.rejectUnknownKeys(json, allowedKeys, 'SkillDrillResult');
+    return SkillDrillResult(
+      schemaVersion: JsonValidation.reqInt(json, 'schema_v', min: 1, max: 1),
+      attempts: JsonValidation.reqInt(json, 'attempts', min: 1),
+      qualityRating: JsonValidation.reqInt(
+        json,
+        'quality_rating',
+        min: 1,
+        max: 5,
+      ),
+      peakVelocityMs: JsonValidation.optDouble(
+        json,
+        'peak_velocity_ms',
+        min: 0,
+        exclusiveMin: true,
+      ),
+    );
+  }
 }
 
 final class MobilityHoldResult extends MetricResult {
@@ -167,6 +229,13 @@ final class MobilityHoldResult extends MetricResult {
     this.discomfortFlag = false,
     super.schemaVersion,
   });
+
+  static const Set<String> allowedKeys = {
+    'schema_v',
+    'hold_sec',
+    'completed_both_sides',
+    'discomfort_flag',
+  };
 
   final int holdSeconds;
   final bool completedBothSides;
@@ -185,11 +254,13 @@ final class MobilityHoldResult extends MetricResult {
     'discomfort_flag': discomfortFlag,
   };
 
-  static MobilityHoldResult fromJson(Map<String, Object?> json) =>
-      MobilityHoldResult(
-        schemaVersion: (json['schema_v'] as num).toInt(),
-        holdSeconds: (json['hold_sec'] as num).toInt(),
-        completedBothSides: json['completed_both_sides'] == true,
-        discomfortFlag: json['discomfort_flag'] == true,
-      );
+  static MobilityHoldResult fromJson(Map<String, Object?> json) {
+    JsonValidation.rejectUnknownKeys(json, allowedKeys, 'MobilityHoldResult');
+    return MobilityHoldResult(
+      schemaVersion: JsonValidation.reqInt(json, 'schema_v', min: 1, max: 1),
+      holdSeconds: JsonValidation.reqInt(json, 'hold_sec', min: 0),
+      completedBothSides: JsonValidation.reqBool(json, 'completed_both_sides'),
+      discomfortFlag: JsonValidation.optBool(json, 'discomfort_flag'),
+    );
+  }
 }
