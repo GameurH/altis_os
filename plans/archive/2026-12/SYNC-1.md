@@ -1,7 +1,7 @@
 ---
 title: Build Drift/SQLite local cache schema & idempotent outbox sync engine in altis_sync
 area: SYNC
-status: now
+status: done
 rank: 160
 needs:
   - CORE-1

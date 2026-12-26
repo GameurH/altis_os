@@ -9,7 +9,9 @@ void configureAthleteDependencies({
   SupabaseEnvConfig? envConfig,
   AuthSessionRepository? authRepository,
   ClubInviteGateway? inviteGateway,
+  AltisLocalDatabase? localDatabase,
   OutboxStore? outboxStore,
+  SyncTransport? syncTransport,
 }) {
   final config = envConfig ?? SupabaseEnvConfig.fromEnvironment();
   if (!athleteDi.isRegistered<SupabaseEnvConfig>()) {
@@ -33,9 +35,35 @@ void configureAthleteDependencies({
       ),
     );
   }
+  if (!athleteDi.isRegistered<AltisLocalDatabase>()) {
+    athleteDi.registerLazySingleton<AltisLocalDatabase>(
+      () => localDatabase ?? AltisLocalDatabase.inMemory(),
+      dispose: (db) => db.close(),
+    );
+  }
   if (!athleteDi.isRegistered<OutboxStore>()) {
     athleteDi.registerLazySingleton<OutboxStore>(
-      () => outboxStore ?? InMemoryOutboxStore(),
+      () => outboxStore ?? DriftOutboxStore(athleteDi<AltisLocalDatabase>()),
+    );
+  }
+  if (!athleteDi.isRegistered<SyncTransport>()) {
+    athleteDi.registerLazySingleton<SyncTransport>(
+      () =>
+          syncTransport ??
+          SupabaseSyncTransport(
+            config: config,
+            accessTokenProvider: () => athleteDi<AuthSessionRepository>()
+                .currentSession()
+                ?.accessToken,
+          ),
+    );
+  }
+  if (!athleteDi.isRegistered<OutboxSyncWorker>()) {
+    athleteDi.registerLazySingleton<OutboxSyncWorker>(
+      () => OutboxSyncWorker(
+        store: athleteDi<OutboxStore>(),
+        transport: athleteDi<SyncTransport>(),
+      ),
     );
   }
   if (!athleteDi.isRegistered<GymFloorSetLogger>()) {
