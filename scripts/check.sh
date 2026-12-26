@@ -13,6 +13,7 @@ dart analyze --fatal-infos apps packages
 echo "==> [4/5] Running Dart & Flutter unit/widget tests"
 dart test packages/altis_core/test
 dart test packages/modules/altis_auth/test
+dart test packages/modules/altis_club/test
 dart test packages/modules/altis_session/test
 dart test packages/modules/altis_sync/test
 (cd packages/altis_ui && flutter test)

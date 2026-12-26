@@ -1,4 +1,5 @@
 import 'package:altis_auth/altis_auth.dart';
+import 'package:altis_club/altis_club.dart';
 import 'package:altis_coach/app/di.dart';
 import 'package:altis_coach/main.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,6 +27,8 @@ void main() {
       ),
     );
     expect(coachDi.isRegistered<AuthSessionController>(), isTrue);
+    expect(coachDi.isRegistered<ClubWorkspaceController>(), isTrue);
+    expect(coachDi.isRegistered<ExerciseLibraryController>(), isTrue);
 
     await tester.pumpWidget(const AltisCoachApp());
     await tester.pumpAndSettle();

@@ -7,6 +7,9 @@ code_refs:
   - apps/altis_coach/lib/main.dart
   - packages/modules/altis_programs/lib/altis_programs.dart
   - packages/modules/altis_club/lib/altis_club.dart
+  - packages/modules/altis_club/lib/src/club_models.dart
+  - packages/modules/altis_club/lib/src/club_repositories.dart
+  - packages/modules/altis_club/lib/src/club_controllers.dart
 related:
   - docs/Context Brief.md
   - docs/architecture/Polymorphic Workout Engine.md
